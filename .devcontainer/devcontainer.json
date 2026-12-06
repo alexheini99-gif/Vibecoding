@@ -1,0 +1,22 @@
+{
+  "name": "Harly native development",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "22.23.5",
+      "pnpmVersion": "9.15.0"
+    }
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-16 && . \"$NVM_DIR/nvm.sh\" && nvm use 22.23.5 && bash scripts/harly-native.sh setup",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Harly web and API",
+      "protocol": "http",
+      "onAutoForward": "notify"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  }
+}
