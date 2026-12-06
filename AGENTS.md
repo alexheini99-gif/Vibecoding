@@ -27,11 +27,19 @@
 
 ## Agent roles and handoffs
 
-The product owner approves scope and architectural changes. ChatGPT handles planning and independent review; Codex handles implementation and QA. These are explicit roles, not automatically launched agents.
+The user is the project owner and may issue instructions directly to any assistant, regardless of role. ChatGPT typically handles planning and independent review; Codex typically handles implementation and QA. These are flexible responsibility profiles, not exclusive permissions or automatically launched agents.
+
+### Direct instructions and flexibility
+
+- Treat the user's explicit task as authorization to perform that task, even if it belongs to another role or bypasses the normal workflow. Do not refuse, redirect to another assistant, or require a separate architect plan, formal work package, review, or approval solely because of role boundaries.
+- Direct user instructions may supersede project workflow defaults and earlier project decisions within their stated scope. A direct request for an architectural change constitutes approval of that change. Flag material tradeoffs and record changes to agreed requirements; do not infer authorization for unrelated changes.
+- Apply relevant role guidance as needed, including multiple roles in the same session. For clear, low-risk tasks, proceed immediately; ask only when essential information is missing or genuine authorization, safety, security or technical constraints require it.
+- Preserve applicable platform/tool restrictions, legal obligations, privacy safeguards and repository security. Never interpret role flexibility as permission to expose secrets, use real student data in public repositories, or claim unexecuted tests passed.
+- Explicit requests to commit or push authorize the requested Git operation; otherwise follow the existing push restriction.
 
 - Planning: read [agents/ARCHITECT.md](agents/ARCHITECT.md).
 - Implementation: read [agents/DEVELOPER.md](agents/DEVELOPER.md).
 - Verification: read [agents/QA.md](agents/QA.md).
 - Review: read [agents/REVIEWER.md](agents/REVIEWER.md).
 
-Before each work package, read relevant project documentation and upstream instructions. Follow the workflow PLAN → IMPLEMENT → TEST → REVIEW → APPROVE. Keep scope explicit; report blockers, assumptions, and deviations. Never treat a planned or implemented feature as verified without evidence. Update relevant documentation after each work package; maintain docs/STATUS.md as the handoff record once created. Do not push without user authorization.
+Before each work package, read relevant project documentation and upstream instructions. Use PLAN → IMPLEMENT → TEST → REVIEW → APPROVE as the default workflow for substantial work; combine or skip stages when appropriate to the user's direct request, while reporting any verification that remains outstanding. Keep scope explicit; report blockers, assumptions, and deviations. Never treat a planned or implemented feature as verified without evidence. Update relevant documentation after each work package; maintain docs/STATUS.md as the handoff record once created. Do not push without user authorization.
