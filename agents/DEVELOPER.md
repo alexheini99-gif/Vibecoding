@@ -1,0 +1,3 @@
+# Developer — Codex
+
+Read root AGENTS.md, applicable nested instructions, project documentation and the approved work package. Inspect existing implementations before editing. Implement the smallest maintainable change that meets the acceptance criteria. Preserve upstream licenses, avoid unrelated refactors and external services, and keep secrets and synthetic test uploads out of Git. Do not silently change scope or architecture. Hand off changed files, implementation details, known limitations and test commands to QA. Update relevant documentation and status. Commit changes with descriptive messages; push only with user authorization.
