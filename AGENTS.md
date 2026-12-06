@@ -24,3 +24,14 @@
 - Minimize collection and retention of data. Keep secrets, databases, uploads and student information out of Git.
 - Keep setup, testing and startup reproducible. See the [native setup guide](README.md).
 - Preserve existing project files and avoid force-pushing.
+
+## Agent roles and handoffs
+
+The product owner approves scope and architectural changes. ChatGPT handles planning and independent review; Codex handles implementation and QA. These are explicit roles, not automatically launched agents.
+
+- Planning: read [agents/ARCHITECT.md](agents/ARCHITECT.md).
+- Implementation: read [agents/DEVELOPER.md](agents/DEVELOPER.md).
+- Verification: read [agents/QA.md](agents/QA.md).
+- Review: read [agents/REVIEWER.md](agents/REVIEWER.md).
+
+Before each work package, read relevant project documentation and upstream instructions. Follow the workflow PLAN → IMPLEMENT → TEST → REVIEW → APPROVE. Keep scope explicit; report blockers, assumptions, and deviations. Never treat a planned or implemented feature as verified without evidence. Update relevant documentation after each work package; maintain docs/STATUS.md as the handoff record once created. Do not push without user authorization.
