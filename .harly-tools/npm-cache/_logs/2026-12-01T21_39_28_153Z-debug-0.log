@@ -1,0 +1,100 @@
+0 verbose cli D:\Vibecoding\.harly-tools\node-v24.23.0-win-x64\node.exe D:\Vibecoding\.harly-tools\node-v24.23.0-win-x64\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.21.3
+2 info using node@v24.23.0
+3 silly config load:file:D:\Vibecoding\.harly-tools\node-v24.23.0-win-x64\node_modules\npm\npmrc
+4 silly config load:file:D:\Vibecoding\.harly-tools\.npmrc
+5 silly config load:file:C:\Users\ajasc\.npmrc
+6 silly config load:file:D:\Vibecoding\.harly-tools\etc\npmrc
+7 verbose title npm install @harly/cli@0.7.2
+8 verbose argv "install" "--prefix" "D:\\Vibecoding\\.harly-tools" "--no-audit" "--no-fund" "--ignore-scripts" "--save-exact" "@harly/cli@0.7.2"
+9 verbose logfile logs-max:10 dir:D:\Vibecoding\.harly-tools\npm-cache\_logs\2026-12-01T21_39_28_153Z-
+10 verbose logfile D:\Vibecoding\.harly-tools\npm-cache\_logs\2026-12-01T21_39_28_153Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly install-scripts no package.json at prefix Could not read package.json: Error: ENOENT: no such file or directory, open 'D:\Vibecoding\.harly-tools\package.json'
+13 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+14 silly idealTree buildDeps
+15 silly fetch manifest @harly/cli@0.7.2
+16 silly packumentCache full:https://registry.npmjs.org/@harly%2fcli cache-miss
+17 http fetch GET 200 https://registry.npmjs.org/npm 212ms
+18 http fetch GET 200 https://registry.npmjs.org/@harly%2fcli 606ms (cache miss)
+19 silly packumentCache full:https://registry.npmjs.org/@harly%2fcli set size:undefined disposed:false
+20 silly placeDep ROOT @harly/cli@0.7.2 OK for:  want: 0.7.2
+21 silly fetch manifest picocolors@^1.1.1
+22 silly packumentCache full:https://registry.npmjs.org/picocolors cache-miss
+23 silly fetch manifest @clack/prompts@^1.7.0
+24 silly packumentCache full:https://registry.npmjs.org/@clack%2fprompts cache-miss
+25 http fetch GET 200 https://registry.npmjs.org/picocolors 33ms (cache miss)
+26 silly packumentCache full:https://registry.npmjs.org/picocolors set size:undefined disposed:false
+27 http fetch GET 200 https://registry.npmjs.org/@clack%2fprompts 49ms (cache miss)
+28 silly packumentCache full:https://registry.npmjs.org/@clack%2fprompts set size:undefined disposed:false
+29 silly placeDep ROOT @clack/prompts@1.9.0 OK for: @harly/cli@0.7.2 want: ^1.7.0
+30 silly placeDep ROOT picocolors@1.1.1 OK for: @harly/cli@0.7.2 want: ^1.1.1
+31 silly fetch manifest sisteransi@^2.0.0
+32 silly packumentCache full:https://registry.npmjs.org/sisteransi cache-miss
+33 silly fetch manifest @clack/core@1.6.0
+34 silly packumentCache full:https://registry.npmjs.org/@clack%2fcore cache-miss
+35 silly fetch manifest fast-wrap-ansi@^0.2.0
+36 silly packumentCache full:https://registry.npmjs.org/fast-wrap-ansi cache-miss
+37 silly fetch manifest fast-string-width@^3.0.2
+38 silly packumentCache full:https://registry.npmjs.org/fast-string-width cache-miss
+39 http fetch GET 200 https://registry.npmjs.org/sisteransi 37ms (cache miss)
+40 silly packumentCache full:https://registry.npmjs.org/sisteransi set size:undefined disposed:false
+41 http fetch GET 200 https://registry.npmjs.org/@clack%2fcore 69ms (cache miss)
+42 silly packumentCache full:https://registry.npmjs.org/@clack%2fcore set size:undefined disposed:false
+43 http fetch GET 200 https://registry.npmjs.org/fast-wrap-ansi 132ms (cache miss)
+44 silly packumentCache full:https://registry.npmjs.org/fast-wrap-ansi set size:undefined disposed:false
+45 http fetch GET 200 https://registry.npmjs.org/fast-string-width 131ms (cache miss)
+46 silly packumentCache full:https://registry.npmjs.org/fast-string-width set size:undefined disposed:false
+47 silly placeDep ROOT @clack/core@1.6.0 OK for: @clack/prompts@1.9.0 want: 1.6.0
+48 silly placeDep ROOT fast-string-width@3.0.2 OK for: @clack/prompts@1.9.0 want: ^3.0.2
+49 silly placeDep ROOT fast-wrap-ansi@0.2.2 OK for: @clack/prompts@1.9.0 want: ^0.2.0
+50 silly placeDep ROOT sisteransi@2.0.1 OK for: @clack/prompts@1.9.0 want: ^2.0.0
+51 silly fetch manifest fast-string-truncated-width@^3.0.2
+52 silly packumentCache full:https://registry.npmjs.org/fast-string-truncated-width cache-miss
+53 http fetch GET 200 https://registry.npmjs.org/fast-string-truncated-width 44ms (cache miss)
+54 silly packumentCache full:https://registry.npmjs.org/fast-string-truncated-width set size:undefined disposed:false
+55 silly placeDep ROOT fast-string-truncated-width@3.0.3 OK for: fast-string-width@3.0.2 want: ^3.0.2
+56 silly reify moves {}
+57 http cache @clack/core@https://registry.npmjs.org/@clack/core/-/core-1.6.0.tgz 1ms (cache hit)
+58 http cache sisteransi@https://registry.npmjs.org/sisteransi/-/sisteransi-2.0.1.tgz 0ms (cache hit)
+59 http cache fast-string-truncated-width@https://registry.npmjs.org/fast-string-truncated-width/-/fast-string-truncated-width-3.0.3.tgz 0ms (cache hit)
+60 http cache fast-wrap-ansi@https://registry.npmjs.org/fast-wrap-ansi/-/fast-wrap-ansi-0.2.2.tgz 0ms (cache hit)
+61 http cache fast-string-width@https://registry.npmjs.org/fast-string-width/-/fast-string-width-3.0.2.tgz 0ms (cache hit)
+62 http cache @clack/prompts@https://registry.npmjs.org/@clack/prompts/-/prompts-1.9.0.tgz 0ms (cache hit)
+63 http cache picocolors@https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz 0ms (cache hit)
+64 http cache @harly/cli@https://registry.npmjs.org/@harly/cli/-/cli-0.7.2.tgz 0ms (cache hit)
+65 silly tarball no local data for @clack/core@https://registry.npmjs.org/@clack/core/-/core-1.6.0.tgz. Extracting by manifest.
+66 silly tarball no local data for sisteransi@https://registry.npmjs.org/sisteransi/-/sisteransi-2.0.1.tgz. Extracting by manifest.
+67 silly tarball no local data for fast-string-truncated-width@https://registry.npmjs.org/fast-string-truncated-width/-/fast-string-truncated-width-3.0.3.tgz. Extracting by manifest.
+68 silly tarball no local data for fast-wrap-ansi@https://registry.npmjs.org/fast-wrap-ansi/-/fast-wrap-ansi-0.2.2.tgz. Extracting by manifest.
+69 silly tarball no local data for fast-string-width@https://registry.npmjs.org/fast-string-width/-/fast-string-width-3.0.2.tgz. Extracting by manifest.
+70 silly tarball no local data for @clack/prompts@https://registry.npmjs.org/@clack/prompts/-/prompts-1.9.0.tgz. Extracting by manifest.
+71 silly tarball no local data for picocolors@https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz. Extracting by manifest.
+72 silly tarball no local data for @harly/cli@https://registry.npmjs.org/@harly/cli/-/cli-0.7.2.tgz. Extracting by manifest.
+73 http fetch GET 200 https://registry.npmjs.org/fast-wrap-ansi/-/fast-wrap-ansi-0.2.2.tgz 47ms (cache miss)
+74 http fetch GET 200 https://registry.npmjs.org/sisteransi/-/sisteransi-2.0.1.tgz 76ms (cache miss)
+75 http fetch GET 200 https://registry.npmjs.org/@clack/core/-/core-1.6.0.tgz 92ms (cache miss)
+76 http fetch GET 200 https://registry.npmjs.org/fast-string-truncated-width/-/fast-string-truncated-width-3.0.3.tgz 94ms (cache miss)
+77 http fetch GET 200 https://registry.npmjs.org/fast-string-width/-/fast-string-width-3.0.2.tgz 125ms (cache miss)
+78 http fetch GET 200 https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz 132ms (cache miss)
+79 http fetch GET 200 https://registry.npmjs.org/@clack/prompts/-/prompts-1.9.0.tgz 185ms (cache miss)
+80 http fetch GET 200 https://registry.npmjs.org/@harly/cli/-/cli-0.7.2.tgz 578ms (cache miss)
+81 silly ADD node_modules/fast-string-truncated-width
+82 silly ADD node_modules/sisteransi
+83 silly ADD node_modules/fast-wrap-ansi
+84 silly ADD node_modules/fast-string-width
+85 silly ADD node_modules/@clack/core
+86 silly ADD node_modules/picocolors
+87 silly ADD node_modules/@clack/prompts
+88 silly ADD node_modules/@harly/cli
+89 verbose cwd D:\Vibecoding
+90 verbose os Windows_NT 10.0.19045
+91 verbose node v24.23.0
+92 verbose npm  v11.21.3
+93 notice
+93 notice New major version of npm available! 11.21.3 -> 12.2.3
+93 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+93 notice To update run: npm install -g npm@12.2.3
+93 notice  { force: true, Symbol(proc-log.meta): true }
+94 verbose exit 0
+95 info ok
