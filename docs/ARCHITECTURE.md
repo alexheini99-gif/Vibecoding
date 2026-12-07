@@ -10,6 +10,6 @@ The baseline vendors Harly v0.5.3 (upstream commit `626075bc49edf7ff4e5d135dcdad
 | State | Native database and interactive uploads under `.harly-native/`. Generated credentials in `harly/.env.local`. |
 | Browser tests | Standalone Next.js build and loopback SMTP capture. The fixture uses port 3000 and has its own temporary upload directory. |
 
-The native preview runs the web process and PostgreSQL. Production scheduling, email delivery, backups, and failover are outside this preview. Some upstream features can request external assets or services. School deployment still needs network-isolated verification and an internal HTTPS origin trusted by school devices.
+The native preview runs the web process and PostgreSQL. Production scheduling, email delivery, backups, and failover are outside this preview. Some upstream features can request external assets or services. The provisional deployment target is university-managed hosting in Baden-Württemberg (exact platform and production suitability unconfirmed). No deployment architecture has been changed. School-network self-hosting remains a fallback. Confirm trusted HTTPS, persistent database and upload storage, service lifecycle, student access, backup/restore, administrative responsibilities and data protection approval before classroom deployment. Offline verification remains desirable.
 
 See the [native setup guide](../README.md) for commands and [Harly's license](../harly/LICENSE) and [third-party notices](../harly/THIRD_PARTY_NOTICES.md) for attribution.
