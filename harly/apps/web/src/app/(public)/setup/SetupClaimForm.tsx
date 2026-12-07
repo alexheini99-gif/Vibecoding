@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 
 export function SetupClaimForm() {
   const t = useTranslations("accessSetup");
+  // EDU-MOD [AP-05c]: Prevent a native GET before the claim submit handler is ready.
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const tokenInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -75,7 +77,7 @@ export function SetupClaimForm() {
 
       <button
         type="submit"
-        disabled={pending || done}
+        disabled={!hydrated || pending || done}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-pine-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100 motion-reduce:active:scale-100"
       >
         {done ? (

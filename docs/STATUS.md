@@ -284,3 +284,27 @@ the user's failed browser request were unavailable.
    and sanitized errors. If signup is still rejected, compare the request
    origin and referrer in the browser with the server log without recording
    cookies or request bodies.
+
+### Follow-up on the reported token rejection
+
+The failed clicks after the first fix logged repeated `GET /setup?` requests
+and no `POST /api/setup/claim`. This is consistent with the browser submitting
+the form before React attached the handler. Those requests did not reach
+token validation. The running process's setup configuration matched the local
+environment file in an equality-only check. A read-only database check showed
+an incomplete bootstrap with a current claim.
+
+`SetupClaimForm.tsx` now disables submission until hydration. Local Chromium
+confirmed that the control stays disabled without JavaScript and that, after
+hydration, submission reaches the claim endpoint. The intentionally invalid
+fixture received HTTP 401. Focused ESLint passed. No valid claim was submitted
+by this check and the database and credentials were preserved.
+
+A separate earlier forwarded signup attempt after the first fix still logged
+HTTP 403 and a localhost origin. The matching request replay therefore does
+not establish that the real gateway request meets the restoration conditions.
+The authenticated gateway API probe was blocked by automatic approval review
+because it would send a session credential. Signed-in setup and signup remain
+pending. If the refreshed form still fails, record the claim HTTP status and
+visible error, or whether the button stays disabled. If signup fails after
+authorization, record the signup HTTP status and non-secret origin metadata.
