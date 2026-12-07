@@ -77,7 +77,16 @@ From the repository root, bring up the database, then use the upstream test comm
 ```bash
 bash scripts/harly-native.sh db-start
 cd harly
-TURBO_TELEMETRY_DISABLED=1 corepack pnpm test
+(
+  set -e
+  set -a
+  . ./.env.local
+  set +a
+  export DATABASE_URL="$HARLY_INTEGRATION_DATABASE_URL"
+  export HARLY_URL=http://localhost:3000
+  export NODE_ENV=test
+  TURBO_TELEMETRY_DISABLED=1 corepack pnpm test
+)
 node --test tooling/scripts/*.test.mjs
 ```
 
@@ -107,6 +116,14 @@ Run the opt-in PostgreSQL suites from `harly/`. The integration database is prov
     corepack pnpm --filter web exec vitest run .integration.test.ts
 )
 ```
+
+The stage-placement and demo-cleanup fixtures use `SET LOCAL session_replication_role`.
+For those fixtures, create a separate disposable PostgreSQL database owned by a
+temporary login. As the native cluster administrator, grant that login
+`SET ON PARAMETER session_replication_role`, migrate the fixture database, and
+run the two suites with its URL as `DATABASE_URL` and
+`RUN_PIPELINE_STAGE_INTEGRATION=1`. Drop the fixture database and login afterward.
+The normal Harly login should retain its existing privileges.
 
 ### Playwright
 
