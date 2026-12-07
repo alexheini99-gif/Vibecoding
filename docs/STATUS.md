@@ -14,6 +14,7 @@ area.
 | AP-03 – Dependency Verification | Partially verified. The Windows session was blocked. | A separate Codespaces run recorded the installed Node.js, pnpm and PostgreSQL versions and a successful frozen-lockfile setup. Creation-hook completion, the Corepack version and the workspace dependency inventory remain outstanding. |
 | AP-04 – Native database and app startup | Verified in Codespaces | Native PostgreSQL, both sets of migrations and native Next.js startup passed. Startup passed on retry. |
 | AP-05 – Browser and API access | Partially verified | Loopback setup UI and health endpoints passed. The private gateway redirected to sign-in. Authenticated forwarded UI and readiness access and a synthetic attachment upload with dashboard confirmation remain outstanding. |
+| AP-05a – Browser Access Verification | Native health verified. Authenticated browser access outstanding. | Harly started on retry. Both loopback health routes returned HTTP 200. The port 3000 gateway redirected unauthenticated requests to GitHub sign-in. |
 | AP-06 – Baseline tests | Mixed results | Default tests, lint, owner setup integration and maintenance scripts passed. Web PostgreSQL and isolated automation and signing integration reported failures. The privileged fixture retry passed. The production build was blocked and development Playwright had four failures. |
 
 ## AP-01 – Agent Initialization
@@ -151,3 +152,36 @@ reconciled the Windows session records with the Codespaces baseline results.
 Scanned project documentation for unresolved Git conflict markers and found none.
 The work was limited to documentation. No dependencies were installed and no
 application tests ran for AP-03a.
+
+## AP-05a – Browser Access Verification
+
+Checked on 7 December 2026 in the repository's GitHub Codespace at
+`c88768deb835511cc6bc0e5745741938005da8fa`. The workspace was clean and
+`git pull --ff-only origin main` reported it was already up to date.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Native startup | Passed on retry | Port 3000 initially had no listener. `bash scripts/harly-native.sh start` started PostgreSQL and applied migrations. The first web process exited after the Next.js 16.4.1 security notice. The retry continued after the reminder and listened on `0.0.0.0:3000`. |
+| Loopback setup route | Passed over HTTP | `GET /setup` returned HTTP 200. |
+| Loopback liveness and readiness | Passed | `GET /api/health/live` and `GET /api/health/ready` each returned HTTP 200 with JSON status `ok` and Harly version `0.5.3`. |
+| Private port 3000 gateway | Sign-in gate verified | Unauthenticated HTTPS requests to the forwarded `/setup` and both health routes returned HTTP 302 to GitHub's forwarding sign-in page. Port visibility was left as configured. |
+| Authenticated browser access | Outstanding | This session had no authenticated browser for the private forwarding gateway. Forwarded UI rendering and health responses after sign-in remain unverified. |
+
+To finish the browser check, open this repository's Codespace in VS Code while
+signed in with the GitHub account that has access to it.
+
+1. Open **Ports** and confirm **Harly web and API** on port **3000** is
+   **Private**. If the entry is missing, use **Forward a Port**, enter `3000`,
+   and confirm private visibility.
+2. Select **Open in Browser** for port 3000 and complete any GitHub sign-in
+   prompt with the authorized account. Open `/setup` for first-time owner setup
+   or use the Harly sign-in page if an owner already exists.
+3. On the same forwarded HTTPS origin, open `/api/health/live` and
+   `/api/health/ready`. Confirm that the Harly page renders and both routes
+   return HTTP 200 with JSON status `ok`. Record the result here.
+
+The native process was left running after verification. If the Codespace has
+since stopped, reopen it and run `bash scripts/harly-native.sh start` from the
+repository root when port 3000 has no listener. The recorded Next.js security
+notice remains a deployment follow-up. AP-05a required no infrastructure or
+application code changes and ran no test suites.
