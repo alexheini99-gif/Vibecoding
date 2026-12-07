@@ -7,3 +7,6 @@
 | Keep Codespaces port 3000 private | Browser verification requires a GitHub session authorized for the Codespace. Database and test SMTP ports stay internal. |
 | Isolate test databases | Integration and Playwright fixtures can mutate their dedicated databases while interactive app data stays separate. |
 | Use disk storage and leave live providers unconfigured | Keeps the baseline independent of cloud storage and real email delivery. Playwright captures fixture email locally. |
+| Mandatory work-package handoff (AP-07, 2026-12-07) | Record each task in STATUS.md, including blocked and documentation-only tasks; retain earlier evidence and distinguish implementation from verification. |
+| EDU-MOD comments (AP-08, 2026-12-07) | Mark each coherent new or modified project-specific code block with its work-package ID and rationale. Document changes to non-commentable files and deletions in STATUS.md. Apply prospectively; no mass annotation. |
+| Provisional university hosting (AP-09, 2026-12-07) | The project owner expects hosting via a university Codespace or comparable environment in Baden-Württemberg. Retain the native stack and local fallback. Platform, persistence, access, service availability and data protection approval remain unconfirmed. |
