@@ -100,9 +100,16 @@ function restoreCodespacesOrigin(request: Request): Request {
 
   const host = `${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
   const origin = `https://${host}`;
+  // EDU-MOD [AP-05c]: The HTTPS gateway forwards the public host separately
+  // when it rewrites Host to the port 3000 loopback listener.
+  const requestHost = headers.get("host");
+  const isForwardedHost =
+    (requestHost === "localhost:3000" || requestHost === "127.0.0.1:3000") &&
+    headers.get("x-forwarded-host") === host &&
+    headers.get("x-forwarded-proto") === "https";
   if (
     process.env.HARLY_URL !== origin ||
-    headers.get("host") !== host ||
+    (requestHost !== host && !isForwardedHost) ||
     !headers.get("referer")?.startsWith(`${origin}/`)
   ) {
     return request;

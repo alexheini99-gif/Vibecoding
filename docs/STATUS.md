@@ -247,11 +247,12 @@ the user's failed browser request were unavailable.
 
 - `harly/apps/web/src/app/api/auth/[...all]/route.ts` restores the canonical
   Origin for auth POST requests in Codespaces development only. It requires the
-  configured forwarded HTTPS URL, its exact Host and a matching HTTPS Referer,
+  configured forwarded HTTPS URL, a matching host and HTTPS Referer,
   `Sec-Fetch-Site: same-origin`, and the exact loopback origin
   `http://localhost:3000`. Better Auth still applies its origin and CSRF checks.
-  The change does not add localhost to the trusted-origin list or trust
-  caller-supplied forwarding headers.
+  Localhost stays outside the trusted-origin list. The gateway form of the
+  request must have a port 3000 loopback Host, an exact forwarded hostname,
+  and HTTPS forwarding metadata in addition to the browser-side checks.
 - `harly/apps/web/src/app/(public)/setup/SetupClaimForm.tsx` reads the actual
   input on submit. This lets a browser-filled value work without a React change
   event. The empty field is handled by native required-field validation. The
@@ -308,3 +309,21 @@ because it would send a session credential. Signed-in setup and signup remain
 pending. If the refreshed form still fails, record the claim HTTP status and
 visible error, or whether the button stays disabled. If signup fails after
 authorization, record the signup HTTP status and non-secret origin metadata.
+
+
+### Forwarded Host correction
+
+A retry through the real Codespaces gateway at 16:51:25 UTC confirmed that
+it sends a loopback HTTP Origin and a loopback Host. The canonical hostname
+was present in `X-Forwarded-Host`, `X-Forwarded-Proto` was HTTPS, and the
+browser sent a matching HTTPS Referer and same-origin fetch metadata. The
+first fix expected the public hostname in Host and therefore still rejected
+this request with HTTP 403.
+
+The auth route now recognizes this exact gateway header combination.
+Temporary request diagnostics were removed. The native local replay of the
+observed headers reached signup body validation (HTTP 400 for an empty
+body). Wrong forwarded host, HTTP forwarded protocol, wrong referrer, and
+cross-site fetch metadata each returned HTTP 403. Focused ESLint passed.
+Actual administrator registration, fresh login, and dashboard access remain
+pending a signed-in browser retry.
