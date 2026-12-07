@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getSessionCookie } from "@harly/auth/cookies";
 
+import { restoreCodespacesOrigin } from "@/lib/codespaces-origin";
 import { mustSetUp2fa } from "@/lib/two-factor";
 import { detectSuspiciousSession, getTrustedClientIp, isEmailDomainAllowed, isIpAllowed } from "@/server/security/policy";
 
@@ -299,6 +300,15 @@ export async function proxy(request: NextRequest) {
     } catch {
       // DB query failure , allow through, server-side enforces as fallback.
     }
+  }
+
+  // EDU-MOD [AP-05c]: Restore the verified origin before Next.js checks
+  // Server Actions used by onboarding and the administrator dashboard.
+  const isOwnerFlow = pathname === "/onboarding" ||
+    pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  if (isOwnerFlow && request.method === "POST" && isServerActionRequest(request)) {
+    const headers = restoreCodespacesOrigin(request.headers);
+    if (headers) return NextResponse.next({ request: { headers } });
   }
 
   return NextResponse.next();

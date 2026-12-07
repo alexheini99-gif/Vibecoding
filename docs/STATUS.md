@@ -16,7 +16,7 @@ area.
 | AP-05 – Browser and API access | Partially verified | Loopback setup UI and health endpoints passed. The private gateway redirected to sign-in. Authenticated forwarded UI and readiness access and a synthetic attachment upload with dashboard confirmation remain outstanding. |
 | AP-05a – Browser Access Verification | Native health verified. Authenticated browser access outstanding. | Harly started on retry. Both loopback health routes returned HTTP 200. The port 3000 gateway redirected unauthenticated requests to GitHub sign-in. |
 | AP-05b – Initial administrator signup investigation | Cause identified | Better Auth rejected the signup origin with HTTP 403. The database had no administrator and setup was incomplete. A successful signup remains unverified. |
-| AP-05c – Authentication Fix | Fix implemented. Browser verification pending. | Codespaces request replay passed the origin check. Signed-in setup authorization, administrator registration, fresh login, and dashboard access remain pending. |
+| AP-05c – Authentication Fix | Complete | Through the Codespaces gateway, setup authorization, administrator registration, workspace creation, fresh email login, dashboard access, and a dashboard Server Action returned HTTP 200. |
 | AP-06 – Baseline tests | Mixed results | Default tests, lint, owner setup integration and maintenance scripts passed. Web PostgreSQL and isolated automation and signing integration reported failures. The privileged fixture retry passed. The production build was blocked and development Playwright had four failures. |
 
 ## AP-01 – Agent Initialization
@@ -327,3 +327,29 @@ body). Wrong forwarded host, HTTP forwarded protocol, wrong referrer, and
 cross-site fetch metadata each returned HTTP 403. Focused ESLint passed.
 Actual administrator registration, fresh login, and dashboard access remain
 pending a signed-in browser retry.
+
+
+### Administrator browser verification
+
+On 7 December 2026 the authorized browser received HTTP 200 for setup
+authorization, email signup, workspace creation, and activation of the
+workspace. A read-only database query confirmed one user, one organization,
+one owner membership, and a completed bootstrap. The next onboarding Server
+Action returned HTTP 500 because Next.js also compared the rewritten Origin
+to the forwarded hostname.
+
+The origin checks were moved to
+`harly/apps/web/src/lib/codespaces-origin.ts` for reuse by the auth route and
+`harly/apps/web/src/proxy.ts`. After the existing session and workspace
+checks, the proxy restores the verified origin on onboarding and dashboard
+Server Action requests. Next.js retains its own origin validation. Focused
+ESLint passed and local auth request replay still accepted the exact
+same-origin forwarding pattern and rejected cross-site metadata.
+
+The browser signed out, logged in again with email and password, and opened
+`/dashboard`. Sign-out, fresh sign-in, and dashboard navigation each
+returned HTTP 200. Dashboard Server Actions initially hit the same forwarding
+error. After the proxy correction and a browser reload, both the dashboard
+GET and its recents Server Action POST returned HTTP 200. The onboarding
+Server Action was not replayed after bootstrap completed. No database reset
+or credential regeneration was needed.

@@ -5,6 +5,7 @@ import { ApiError } from "@harly/api";
 import { NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
+import { restoreCodespacesOrigin } from "@/lib/codespaces-origin";
 import {
   clientIp,
   enforcePersistentRateLimit,
@@ -81,44 +82,9 @@ async function rateLimitedAuth(
   return handler(request);
 }
 
-// EDU-MOD [AP-05c]: Restore the origin of same-origin Codespaces browser
-// requests when port forwarding rewrites it to the native HTTP listener.
-function restoreCodespacesOrigin(request: Request): Request {
-  const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN } =
-    process.env;
-  const { headers } = request;
-  if (
-    process.env.NODE_ENV !== "development" ||
-    CODESPACES !== "true" ||
-    !CODESPACE_NAME ||
-    !GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN ||
-    headers.get("origin") !== "http://localhost:3000" ||
-    headers.get("sec-fetch-site") !== "same-origin"
-  ) {
-    return request;
-  }
-
-  const host = `${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
-  const origin = `https://${host}`;
-  // EDU-MOD [AP-05c]: The HTTPS gateway forwards the public host separately
-  // when it rewrites Host to the port 3000 loopback listener.
-  const requestHost = headers.get("host");
-  const isForwardedHost =
-    (requestHost === "localhost:3000" || requestHost === "127.0.0.1:3000") &&
-    headers.get("x-forwarded-host") === host &&
-    headers.get("x-forwarded-proto") === "https";
-  if (
-    process.env.HARLY_URL !== origin ||
-    (requestHost !== host && !isForwardedHost) ||
-    !headers.get("referer")?.startsWith(`${origin}/`)
-  ) {
-    return request;
-  }
-
-  const restored = new Headers(headers);
-  restored.set("origin", origin);
-  return new Request(request, { headers: restored });
-}
-
 export const GET = (request: Request) => rateLimitedAuth(request, handlers.GET);
-export const POST = (request: Request) => rateLimitedAuth(restoreCodespacesOrigin(request), handlers.POST);
+// EDU-MOD [AP-05c]: Pass the verified forwarded origin to Better Auth.
+export function POST(request: Request) {
+  const headers = restoreCodespacesOrigin(request.headers);
+  return rateLimitedAuth(headers ? new Request(request, { headers }) : request, handlers.POST);
+}
