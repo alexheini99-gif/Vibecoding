@@ -21,6 +21,7 @@ area.
 | AP-07 – Documentation Standard | Complete | Mandatory work-package handoff and evidence requirements added to AGENTS.md. |
 | AP-08 – Project-specific code comments | Complete | EDU-MOD convention added to AGENTS.md, with documentation fallback for non-commentable files and deletions. |
 | AP-09 – Provisional university hosting | Complete (documentation only) | Hosting assumptions and outstanding deployment checks recorded; hosting itself is not confirmed or verified. |
+| AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
 
 ## AP-01 – Agent Initialization
 
@@ -392,3 +393,27 @@ or credential regeneration was needed.
 | Verification | Documentation aligned with the provisional assumption. No hosting platform or production deployment tested; no runtime tests executed. |
 | Blockers | Before deployment: confirm actual platform, authorization, student access, HTTPS, persistent storage, lifecycle, quotas, backup/restore, responsibilities and data protection approval. |
 | Next step | AP-10 – independently review the authentication changes. |
+
+## AP-10 – Authentication code review
+
+| Item | Result |
+| --- | --- |
+| Date / status | 7 December 2026 / Static review complete; follow-up required |
+| Reviewed code | Four AP-05c commits, comparison `bf7db894b0336f9f703422fa2c0fb9f1878c8716` to `3dfa1648350c51f565a6e397c79fa33072299516`; inspected current source and relevant upstream auth/setup configuration. |
+| Changes / affected files | Documentation only: docs/STATUS.md. No application changes. |
+| Verification | Reviewed all four changed application files, comparison file inventory, auth configuration, setup claim route and existing auth route tests. No runtime tests executed by reviewer. AP-05c browser success and replay checks are prior recorded evidence, not independent test execution. |
+| Overall finding | No confirmed critical or high-severity vulnerability in the reviewed changes. Conditional acceptance for private development only; no production security approval. |
+
+### Findings and follow-up
+
+| ID / severity | Finding | Recommendation |
+| --- | --- | --- |
+| R10-01 / Medium (verification risk) | `harly/apps/web/src/lib/codespaces-origin.ts` reconstructs Origin from an exact Codespaces environment, Host/forwarded-host/proto, Referer and Fetch Metadata pattern. These are HTTP metadata, not cryptographic proof of a trusted ingress. The helper is disabled outside Codespaces development and normal origin/CSRF checks remain configured. No bypass demonstrated. | Keep port private and verify the actual gateway's trust boundary and handling of client-supplied forwarding headers in an authorized test environment. Do not reuse this development workaround in university production hosting without separate review. |
+| R10-02 / Medium | The four-commit diff adds no automated regression tests for the origin restoration or hydration changes. The existing auth route test file covers password-reset throttling, not these changes. AP-05c records manual replays and focused lint only. | Add focused regression tests covering the supported gateway pattern, rejection of mismatching or absent metadata, unchanged non-Codespaces/production behavior, preservation of request body and cookies, rate limiting, and Server Action handling. Run in Codespaces. |
+| R10-03 / Medium (coverage gap) | `harly/apps/web/src/proxy.ts` restores Origin for POST Server Actions on onboarding and dashboard routes, not every route (e.g. settings and account). The current path scope is deliberately limited; whether other flows fail is unverified. Full onboarding after the final fix was not replayed. | Test fresh onboarding using a disposable fixture and relevant settings/account/student flows as needed; extend the workaround only where evidence warrants it. |
+| R10-04 / Low | `SetupClaimForm.tsx` now waits for hydration and reads the actual input, addressing autofill and premature submission. Its client-side readiness is necessary for successful setup, and it has no explicit no-JavaScript recovery guidance. | Add a focused browser regression for hydration, autofill, pending/duplicate submission and invalid token handling; consider recovery guidance only if needed. |
+| R10-05 / Informational | The four functional changes contain EDU-MOD markers and the auth route retains rate limiting. Setup claim cookie remains HttpOnly, SameSite Strict and Secure on HTTPS. Existing Better Auth user-creation authorization is retained. | Preserve these controls; no broad retrospective comment rewrite necessary. |
+
+The setup secret should be treated as sensitive and rotated if disclosed before any shared deployment, without deleting the database or unrelated environment credentials. The review does not certify the entire upstream authentication system or resolve the separate Next.js dependency advisory.
+
+**Remaining blockers:** independent runtime regression coverage, trusted ingress verification, fresh onboarding and production dependency/build checks. **Next step:** AP-11 – investigate the Next.js security notice. Schedule focused authentication regression checks with the subsequent integration/browser test work (AP-13/AP-14); address any confirmed security defects before deployment.
