@@ -43,3 +43,46 @@ Open the repository in a GitHub Codespace and follow the [native baseline verifi
 ### Outstanding checks
 
 Provision a fresh Codespace and inspect the creation log once runtime verification is authorized. Confirm native dependency installation and database migrations, then check Harly's health endpoints and owner setup through the private forwarded port. Continue with the [existing Codespaces verification procedure](../README.md#verification-in-codespaces). AP-02 used metadata inspection and syntax checks only. The setup hook, PostgreSQL, Harly and the application test suites were not run.
+
+## AP-03 – Dependency Verification
+
+| Item | Result |
+| --- | --- |
+| Completion | Blocked on 7 December 2026. Project instructions and configuration checks completed. |
+| Reviewed revision | `main` at `fa04e10247e4cec15c4598140752cb5fa357885b` |
+| Execution environment | Local Windows workspace at `D:\Vibecoding`. `CODESPACES`, `CODESPACE_NAME` and `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` were absent. |
+| Access blocker | With the available GitHub login, the repository Codespaces listing returned HTTP 404 and the authenticated user listing returned HTTP 403. The availability of a remote Codespace remains unknown. |
+| Affected files | `docs/STATUS.md` only |
+
+### Verification results
+
+| Check | Result |
+| --- | --- |
+| Expected toolchain | Confirmed from repository files. The lifecycle configures Node.js 22.23.5, pnpm 9.15.0 and PostgreSQL 16. The Node and pnpm versions agree with Harly's package metadata. The pnpm workspace file and lockfile are present. |
+| `postCreateCommand` completion | Unverified. The Codespace creation log was inaccessible from this session. |
+| Installed Node.js, Corepack, pnpm and PostgreSQL versions | Unverified in Codespaces. |
+| Installed Harly workspace dependencies | Unverified in Codespaces. Missing or incompatible packages could not be determined. |
+
+### Recommended next step
+
+Resume AP-03 in an accessible Codespace for this repository. Open **Codespaces: View Creation Log** and check that `postCreateCommand` finished successfully, including the frozen pnpm installation and the setup command. [GitHub Codespaces creation logs](https://docs.github.com/en/codespaces/troubleshooting/github-codespaces-logs?tool=vscode)
+
+From the repository root in the Codespace, collect the installed versions and workspace installation evidence. The Corepack setting keeps these checks from fetching a missing pnpm version. [Corepack environment variables](https://github.com/nodejs/corepack#environment-variables)
+
+```bash
+(
+  set -e
+  test "${CODESPACES:-}" = true
+  cd harly
+  node --version
+  corepack --version
+  export COREPACK_ENABLE_NETWORK=0
+  corepack pnpm --version
+  /usr/lib/postgresql/16/bin/postgres --version
+  /usr/lib/postgresql/16/bin/psql --version
+  test -r node_modules/.modules.yaml
+  test -x apps/web/node_modules/.bin/next
+  test -x packages/db/node_modules/.bin/tsx
+  corepack pnpm list --recursive --depth 0
+)
+```
