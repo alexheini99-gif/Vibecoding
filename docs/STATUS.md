@@ -18,6 +18,9 @@ area.
 | AP-05b – Initial administrator signup investigation | Cause identified | Better Auth rejected the signup origin with HTTP 403. The database had no administrator and setup was incomplete. A successful signup remains unverified. |
 | AP-05c – Authentication Fix | Complete | Through the Codespaces gateway, setup authorization, administrator registration, workspace creation, fresh email login, dashboard access, and a dashboard Server Action returned HTTP 200. |
 | AP-06 – Baseline tests | Mixed results | Default tests, lint, owner setup integration and maintenance scripts passed. Web PostgreSQL and isolated automation and signing integration reported failures. The privileged fixture retry passed. The production build was blocked and development Playwright had four failures. |
+| AP-07 – Documentation Standard | Complete | Mandatory work-package handoff and evidence requirements added to AGENTS.md. |
+| AP-08 – Project-specific code comments | Complete | EDU-MOD convention added to AGENTS.md, with documentation fallback for non-commentable files and deletions. |
+| AP-09 – Provisional university hosting | Complete (documentation only) | Hosting assumptions and outstanding deployment checks recorded; hosting itself is not confirmed or verified. |
 
 ## AP-01 – Agent Initialization
 
@@ -353,3 +356,39 @@ error. After the proxy correction and a browser reload, both the dashboard
 GET and its recents Server Action POST returned HTTP 200. The onboarding
 Server Action was not replayed after bootstrap completed. No database reset
 or credential regeneration was needed.
+
+## AP-07 – Documentation Standard
+
+| Item | Result |
+| --- | --- |
+| Date / status | 7 December 2026 / Completed |
+| Changes | Made a dated STATUS.md entry mandatory for every work package, including blocked and documentation-only tasks. Defined fields, overview reconciliation, evidence and secret-handling rules. |
+| Affected files | AGENTS.md, docs/DECISIONS.md, docs/STATUS.md |
+| Associated commit | 64e61b154004a42bcd027b735daae8c7ae0874af |
+| Verification | Reviewed repository documentation; no application runtime tests required or executed. |
+| Blockers | None for this documentation task. |
+| Next step | AP-08 – establish code-comment convention. |
+
+## AP-08 – Project-specific code comments
+
+| Item | Result |
+| --- | --- |
+| Date / status | 7 December 2026 / Completed |
+| Changes | Established EDU-MOD [work-package-id] comments for every coherent new or modified project-specific code block, with purpose and rationale. Record deletions and non-commentable changes in STATUS.md. Apply prospectively; no bulk modification of upstream code. |
+| Affected files | AGENTS.md, docs/DECISIONS.md, docs/STATUS.md |
+| Associated commit | d82de12ad879800f9a93aab4bf2fced3b7ea5913 |
+| Verification | Reviewed the convention for compatibility with code, scripts, tests and strict JSON. No application code changed or runtime tests executed. |
+| Blockers | None for this documentation task. Historical modifications have not been comprehensively audited for markers. |
+| Next step | AP-09 – record provisional hosting target. |
+
+## AP-09 – Provisional university hosting
+
+| Item | Result |
+| --- | --- |
+| Date / status | 7 December 2026 / Completed (documentation only) |
+| Changes | Recorded the project owner's expected university-managed Codespace or comparable hosting environment in Baden-Württemberg. Retained native Node.js/PostgreSQL and school-network fallback. Offline capability remains desirable. |
+| Affected files | AGENTS.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/ROADMAP.md, docs/STATUS.md |
+| Associated commits | 07a1ac100edbbacad83af34dd4ff3b98ae58d326, 25ef3bc5704e3ddaa313abaaa50de20cbac0c1f3, a2053eca1e53eab02ed089443f8a1a3e9a046dad, d964e825f2c23aad2f6bbeee594eb8fbf89ce84b, 4045579050473823da99623a9531b0cd44030d6d |
+| Verification | Documentation aligned with the provisional assumption. No hosting platform or production deployment tested; no runtime tests executed. |
+| Blockers | Before deployment: confirm actual platform, authorization, student access, HTTPS, persistent storage, lifecycle, quotas, backup/restore, responsibilities and data protection approval. |
+| Next step | AP-10 – independently review the authentication changes. |
