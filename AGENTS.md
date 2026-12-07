@@ -51,3 +51,10 @@ Before each work package, read relevant project documentation and upstream instr
 - Distinguish planned, implemented and verified functionality. Never mark unexecuted tests as passed. Record important decisions in docs/DECISIONS.md and update requirements or architecture when affected.
 - Direct tasks without an existing ID may use a descriptive unique identifier. Documentation-only tasks may be performed locally or via GitHub without a Codespace. Runtime and integration verification still takes place in Codespaces.
 - Never record credentials, tokens, private session data or student information. Commit and push when authorized; report any unpublished changes.
+
+## Project-specific code comments (AP-08)
+
+- Comment every new or modified project-specific logical code block with the prefix `EDU-MOD [<work-package-id>]:` and a concise explanation of its purpose and rationale. Use the language-appropriate comment syntax, including in scripts and test code. For direct tasks without an assigned AP, use their descriptive identifier.
+- Explain non-obvious behavior, constraints, security-sensitive changes and workarounds. One meaningful comment per coherent modification is sufficient; avoid redundant line-by-line commentary and never include secrets.
+- For deletions, renames, generated files, lockfiles, or formats that cannot safely contain comments (such as strict JSON), document the path, affected element and rationale in docs/STATUS.md instead. Preserve format validity and upstream notices.
+- Review existing markers when modifying a previously marked block; keep comments accurate. Apply the convention prospectively, without bulk annotation or unrelated changes to imported Harly source. Flag unmarked historical project changes during relevant reviews rather than silently rewriting them.
