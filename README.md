@@ -132,9 +132,7 @@ Then run the upstream browser suite with its disposable database and local SMTP 
 
 ### Verification status
 
-The upstream tag and commit were checked against GitHub. All 2,812 source files were imported, and the locked dependencies installed successfully on the Windows workstation using Node.js 22.23.5 and pnpm 9.15.0. The dev container configuration and Bash command syntax passed static checks.
-
-The available GitHub login did not grant Codespaces API access. Codespaces provisioning, installation, migrations, runtime checks, private forwarded browser access, and all application test suites are pending. The commands above are the verification procedure for a connected Codespace.
+See [the Codespaces verification record](docs/STATUS.md) for commands, results, and remaining checks. The shared [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), and [roadmap](docs/ROADMAP.md) describe the baseline and planned work.
 
 ## External dependencies and offline operation
 
