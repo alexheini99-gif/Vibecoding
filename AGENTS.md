@@ -11,7 +11,7 @@
 ## Technical requirements
 
 - Use the official Harly codebase in [harly/](harly/) and retain its license, copyright and third-party notices. Read [Harly's agent instructions](harly/AGENTS.md) before working in that directory.
-- Keep the backend lightweight and maintainable. Support self-hosting within a school network and offline operation after installation.
+- Keep the backend lightweight and maintainable. The provisional deployment target is a Codespace or comparable university-managed development/hosting environment at a higher-education institution in Baden-Württemberg. Keep school-network self-hosting as a fallback and offline operation after installation as a desirable capability.
 - Run the app, PostgreSQL and test tools as native processes. Use the GitHub Codespaces development environment with port forwarding. Keep Docker and Docker Compose out of the application setup, deployment and testing path.
 - Minimize external dependencies and services. Avoid mandatory cloud infrastructure and paid services for school operation.
 - Use Codespaces for all application-level runtime and integration verification. Run existing checks with the upstream toolchain, verify both frontend and backend, and check browser access through the forwarded port.
@@ -58,3 +58,9 @@ Before each work package, read relevant project documentation and upstream instr
 - Explain non-obvious behavior, constraints, security-sensitive changes and workarounds. One meaningful comment per coherent modification is sufficient; avoid redundant line-by-line commentary and never include secrets.
 - For deletions, renames, generated files, lockfiles, or formats that cannot safely contain comments (such as strict JSON), document the path, affected element and rationale in docs/STATUS.md instead. Preserve format validity and upstream notices.
 - Review existing markers when modifying a previously marked block; keep comments accurate. Apply the convention prospectively, without bulk annotation or unrelated changes to imported Harly source. Flag unmarked historical project changes during relevant reviews rather than silently rewriting them.
+
+## Provisional hosting target (AP-09)
+
+- University-provided hosting in Baden-Württemberg is a provisional planning assumption reported by the project owner, not a confirmed deployment agreement. Do not assume it is GitHub Codespaces, a permanent production service, or approved for student data until confirmed.
+- Retain the native Node.js/PostgreSQL architecture and avoid new hosting-specific dependencies or database migrations solely because of this assumption. GitHub Codespaces remains the application verification environment; development ports stay private.
+- Before classroom deployment, confirm platform type, access for students without unnecessary personal accounts, HTTPS, persistent database/upload storage, service lifecycle and availability, quotas, backups/restore, administrator responsibilities, and applicable data protection approval. Use fictional data only in the meantime.
