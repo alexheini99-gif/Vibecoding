@@ -18,6 +18,11 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 <!-- EDU-MOD [AP-05c]: Record the Codespaces authentication compatibility fix. -->
 - Codespaces browser setup and sign-in handle the forwarding proxy’s origin rewrite for same-origin requests. Setup accepts a browser-filled token field.
 
+### Security
+
+<!-- EDU-MOD [AP-11a]: Record the targeted Next.js security update for operators. -->
+- Update Next.js and its ESLint configuration to 16.4.6 to include the November 2026 security fixes.
+
 ## [0.5.3] - 2026-11-22
 
 This patch release fixes connecting Claude and other MCP apps, makes the AI answer in the language of your jobs and candidates, and fixes invitations, application emails, resume parsing from public applications and the Deploy to DigitalOcean button. No migrations.

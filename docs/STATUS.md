@@ -22,7 +22,8 @@ area.
 | AP-08 – Project-specific code comments | Complete | EDU-MOD convention added to AGENTS.md, with documentation fallback for non-commentable files and deletions. |
 | AP-09 – Provisional university hosting | Complete (documentation only) | Hosting assumptions and outstanding deployment checks recorded; hosting itself is not confirmed or verified. |
 | AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
-| AP-11 – Next.js security review | Research complete; remediation pending | Next.js 16.4.1 is affected by November 2026 advisories; update and lockfile verification required before deployment. |
+| AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
+| AP-11a – Next.js Security Update | Partially Verified | The patched lockfile removed the seven Next.js findings from the production audit. Five other advisories and the Codespaces startup and authenticated smoke checks remain outstanding. |
 
 ## AP-01 – Agent Initialization
 
@@ -452,3 +453,49 @@ The setup secret should be treated as sensitive and rotated if disclosed before 
 ### Remaining work / next step
 
 AP-11a: In Codespaces, capture the complete sanitized startup warning, run a production dependency audit, verify current patched versions and update the applicable Next.js dependencies using pnpm 9.15.0. Regenerate the lockfile with pnpm, verify frozen installation and review the diff for unexpected changes. Record the rationale for JSON/lockfile modifications here. Run focused lint/typecheck and authenticated startup smoke checks without disabling security controls or resetting the database. Repeat the dependency audit; report remaining advisories and blockers without suppressing them. Full production build belongs to AP-12. No public deployment until outstanding applicable security findings are addressed and verified.
+
+## AP-11a – Next.js Security Update
+
+| Item | Result |
+| --- | --- |
+| Date / status | 7 December 2026 / Partially Verified |
+| Reviewed revision | `main` at `dc9cc828cb9b07a02af7dc75908a9bdb49bebb96`. The fast-forward-only pull was already up to date and the initial working tree was clean. |
+| Changes | Pinned Next.js and `eslint-config-next` to 16.4.6 and regenerated the workspace lockfile with pnpm 9.15.0. |
+| Affected files | `harly/apps/web/package.json`, `harly/pnpm-lock.yaml`, `harly/CHANGELOG.md`, `docs/DECISIONS.md`, `docs/STATUS.md` |
+| Environment and blockers | Dependency and static checks ran on Windows with Node.js 22.23.5. The GitHub Codespaces API returned HTTP 404 for the repository listing and HTTP 403 for the user listing. This session could not access a Codespace for the runtime checks. |
+
+### Dependency changes and rationale
+
+- The strict JSON manifest changes only the `next` and `eslint-config-next` pins from 16.4.1 to 16.4.6. The seven vendor advisories reviewed in AP-11 are patched by 16.4.5. The requested 16.4.6 incorporates the fixes within the same minor line. npm's current `latest` was 16.5.1 and calls for Sharp `^0.35.6`. The reviewed advisories and audit supported retaining 16.4.6. [November 2026 security release](https://nextjs.org/blog/november-2026-security-release) · [Vendor advisory list](https://github.com/vercel/next.js/security/advisories) · [16.4.6 release](https://github.com/vercel/next.js/releases/tag/v16.4.6) · [npm latest metadata](https://registry.npmjs.org/next/latest)
+- The generated lockfile aligns `@next/env`, `@next/eslint-plugin-next` and the platform-specific `@next/swc-*` packages to 16.4.6. Next.js peer snapshots were re-resolved for its consumers. pnpm also deduplicated the ESLint resolver's `is-core-module` from 2.16.2 to the already locked compatible 2.17.0, removed unreferenced `@resvg/resvg-js` snapshots and platform entries, adjusted Mintlify/`sharp-ico` peer snapshots, and refreshed `po-parser` metadata. The lockfile comparison found no other newly introduced package versions.
+- Next.js 16.4.6 accepts React and React DOM 19.2.4 and Sharp 0.35.5, including the existing `next>sharp` override. The ESLint config peer requirements accept the workspace's ESLint 9 and TypeScript 5. pnpm also reported peer warnings in the existing Mintlify, TipTap and Better Auth CLI dependencies. [Next.js package metadata](https://registry.npmjs.org/next/16.4.6) · [ESLint configuration metadata](https://registry.npmjs.org/eslint-config-next/16.4.6)
+
+### Production dependency audit
+
+Ran `pnpm audit --prod` before and after the change. A second comparison used temporary copies of the lockfiles and a manifest without the pre-existing audit exclusion. The comparison produced the same advisory IDs. The updated audit still exits 1. It reports five distinct advisories across seven package-version findings.
+
+The Next.js advisories cleared from the audit are `GHSA-7qx7-33qx-rqx2`, `GHSA-f3mh-rxg3-f5g2`, `GHSA-mfr8-8qww-v76h`, `GHSA-pc58-hwjq-p385`, `GHSA-rhh4-g77r-r9qj`, `GHSA-vc7v-qv4w-wrv8` and `GHSA-vvgp-ww4w-46vf`. [Vendor advisory list](https://github.com/vercel/next.js/security/advisories)
+
+| Remaining package and resolved versions | Severity | Advisory | Patched range |
+| --- | --- | --- | --- |
+| `dompurify` 3.4.17 | High | [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) | `>=3.5.0` |
+| `dompurify` 3.4.17 | Moderate | [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q) | `>=3.4.18` |
+| `fast-xml-parser` 5.10.1 and 5.7.3 | Moderate | [GHSA-7cfw-w2rf-f3jc](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc) | `>=5.12.1` |
+| `fast-xml-parser` 5.10.1 and 5.7.3 | Low | [GHSA-474x-hrwr-fgx4](https://github.com/advisories/GHSA-474x-hrwr-fgx4) | `>=5.12.0` |
+| `terser` 5.48.0 | Moderate | [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44) | `>=5.51.3` |
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Frozen installation | Passed on Windows with pnpm 9.15.0 across all 13 workspace projects. The lockfile hash was identical before and after. |
+| Installed package compatibility | Passed on Windows. The app and Next.js resolved React and React DOM 19.2.4 and loaded Sharp 0.35.5. Next.js, its environment package and Windows SWC, and the ESLint config and plugin resolved 16.4.6. ESLint 9.39.4 and TypeScript 5.9.3 meet the ESLint config's peer ranges. |
+| Route type generation | Passed with `pnpm --filter web exec next typegen` after retrying with the normal Windows user so SWC could access its native cache. |
+| Lint and type-checking | Passed on Windows. `pnpm lint --force` ran one task, and `pnpm typecheck --force` ran six tasks, with zero cache hits. The successful runs used the bundled pnpm shim on PATH and normal user permissions for Turbo's cache. |
+| Next.js security warning | The installed framework's npm advisory assessment flagged 16.4.1 and returned `unaffected` for 16.4.6. The original warning text and a post-upgrade startup log remain unavailable. |
+| Native startup, frontend/backend health and administrator login/dashboard | Unexecuted. An accessible Codespace is required to verify these checks against the existing database and private forwarding. |
+| Full production build | Outside AP-11a scope. |
+
+### Recommended next step
+
+Resume AP-11a in a connected Codespace. Repeat the frozen install there, restart the native Harly process with the existing database and credentials, check both health endpoints and the private forwarded frontend, and verify a fresh administrator login and dashboard access. Check the startup log and browser for the original security notice. Track the remaining dependency advisories separately before shared deployment.
