@@ -22,6 +22,7 @@ area.
 | AP-08 – Project-specific code comments | Complete | EDU-MOD convention added to AGENTS.md, with documentation fallback for non-commentable files and deletions. |
 | AP-09 – Provisional university hosting | Complete (documentation only) | Hosting assumptions and outstanding deployment checks recorded; hosting itself is not confirmed or verified. |
 | AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
+| AP-11 – Next.js security review | Research complete; remediation pending | Next.js 16.4.1 is affected by November 2026 advisories; update and lockfile verification required before deployment. |
 
 ## AP-01 – Agent Initialization
 
@@ -417,3 +418,37 @@ or credential regeneration was needed.
 The setup secret should be treated as sensitive and rotated if disclosed before any shared deployment, without deleting the database or unrelated environment credentials. The review does not certify the entire upstream authentication system or resolve the separate Next.js dependency advisory.
 
 **Remaining blockers:** independent runtime regression coverage, trusted ingress verification, fresh onboarding and production dependency/build checks. **Next step:** AP-11 – investigate the Next.js security notice. Schedule focused authentication regression checks with the subsequent integration/browser test work (AP-13/AP-14); address any confirmed security defects before deployment.
+
+## AP-11 – Next.js security review
+
+| Item | Result |
+| --- | --- |
+| Date / status | 7 December 2026 / Research complete; remediation pending |
+| Reviewed revision | 6458c18ec9aa6ac702c2d08dc8273cf22dc0b590 |
+| Current dependencies | apps/web/package.json and pnpm-lock.yaml pin Next.js and eslint-config-next to 16.4.1; React and React DOM 19.2.4; root overrides next>sharp to 0.35.5. |
+| Changes / affected files | Documentation only: docs/STATUS.md. No dependency or application changes. |
+| Verification | Reviewed checked-in manifests and relevant lockfile entries, official vendor security release and advisories, release notes and npm latest metadata. No runtime tests or pnpm audit executed. The original complete startup warning was not available, so its exact advisory cannot be identified. |
+| Result | Security update required before shared deployment. Keep development forwarding private and use fictional data. |
+
+### Evidence and assessment
+
+- October 14 vendor advisories GHSA-673q-mjm6-r5xr, GHSA-2464-fhr4-w9xw and GHSA-p3m5-59mp-jv5r identify 16.4.1 as patched for those earlier issues. This does not resolve later advisories.
+- The November 3 security release fixes seven additional issues in 16.4.5, including conditional cache disclosure/poisoning, Edge cookie exposure (CVE-2026-119346), self-hosted response mix-up and image optimizer SVG restriction bypass. 16.4.1 falls within documented affected version ranges. Exact applicability depends on the application's configuration and ingress. Cache Components are not enabled in the reviewed next.config.ts; the setup claim route explicitly uses Node.js rather than Edge. These observations are not a full exposure audit.
+- 16.4.6 was released November 9 and is a later patch within the existing minor line. npm latest metadata returned 16.5.1 at review time. It requires a newer sharp range (^0.35.6), while the root override pins 0.35.5. Avoid silently retaining an incompatible override if selecting that line.
+- Recommended initial update target: 16.4.6 or a newer verified security-fixed stable release if current audit/advisories require it; prefer the smallest supported change and recheck vendor support and advisories before installation and deployment. Align eslint-config-next; inspect React/RSC and sharp advisories and peer requirements, do not blindly upgrade unrelated dependencies. No claim that any target is universally vulnerability-free.
+
+### Sources
+
+- https://nextjs.org/blog/november-2026-security-release
+- https://github.com/vercel/next.js/security/advisories
+- https://github.com/advisories/GHSA-f3mh-rxg3-f5g2
+- https://github.com/advisories/GHSA-mfr8-8qww-v76h
+- https://github.com/vercel/next.js/security/advisories/GHSA-673q-mjm6-r5xr
+- https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw
+- https://github.com/vercel/next.js/security/advisories/GHSA-p3m5-59mp-jv5r
+- https://github.com/vercel/next.js/releases/tag/v16.4.6
+- https://registry.npmjs.org/next/latest
+
+### Remaining work / next step
+
+AP-11a: In Codespaces, capture the complete sanitized startup warning, run a production dependency audit, verify current patched versions and update the applicable Next.js dependencies using pnpm 9.15.0. Regenerate the lockfile with pnpm, verify frozen installation and review the diff for unexpected changes. Record the rationale for JSON/lockfile modifications here. Run focused lint/typecheck and authenticated startup smoke checks without disabling security controls or resetting the database. Repeat the dependency audit; report remaining advisories and blockers without suppressing them. Full production build belongs to AP-12. No public deployment until outstanding applicable security findings are addressed and verified.
