@@ -15,6 +15,7 @@ area.
 | AP-04 – Native database and app startup | Verified in Codespaces | Native PostgreSQL, both sets of migrations and native Next.js startup passed. Startup passed on retry. |
 | AP-05 – Browser and API access | Partially verified | Loopback setup UI and health endpoints passed. The private gateway redirected to sign-in. Authenticated forwarded UI and readiness access and a synthetic attachment upload with dashboard confirmation remain outstanding. |
 | AP-05a – Browser Access Verification | Native health verified. Authenticated browser access outstanding. | Harly started on retry. Both loopback health routes returned HTTP 200. The port 3000 gateway redirected unauthenticated requests to GitHub sign-in. |
+| AP-05b – Initial administrator signup investigation | Cause identified | Better Auth rejected the signup origin with HTTP 403. The database had no administrator and setup was incomplete. A successful signup remains unverified. |
 | AP-06 – Baseline tests | Mixed results | Default tests, lint, owner setup integration and maintenance scripts passed. Web PostgreSQL and isolated automation and signing integration reported failures. The privileged fixture retry passed. The production build was blocked and development Playwright had four failures. |
 
 ## AP-01 – Agent Initialization
@@ -185,3 +186,48 @@ since stopped, reopen it and run `bash scripts/harly-native.sh start` from the
 repository root when port 3000 has no listener. The recorded Next.js security
 notice remains a deployment follow-up. AP-05a required no infrastructure or
 application code changes and ran no test suites.
+
+## AP-05b – Initial administrator signup investigation
+
+Investigated on 7 December 2026 in the running GitHub Codespace at
+`c6b85f0`. The server log shows `POST /api/setup/claim` returned HTTP 200
+and `GET /signup` returned HTTP 200. At 16:30:59 UTC Better Auth reported
+`Invalid origin: http://localhost:3000` and
+`POST /api/auth/sign-up/email` returned HTTP 403. The origin check stopped
+the request before account creation.
+
+- **Setup validation.** The claim route compares the submitted setup token
+  against the configured value before reserving a 15-minute claim for the
+  configured administrator email. The successful claim response shows that
+  this step passed. Signup requires the matching unexpired claim cookie and
+  email for the initial administrator. Setup uses a secure, same-origin
+  claim cookie with the forwarded HTTPS configuration. The signup form
+  requires a name, an email, and matching passwords of at least eight
+  characters. After signup, setup completion requires an authenticated
+  session and a valid claim before creating the workspace and owner
+  membership.
+- **Existing accounts.** A read-only transaction against the running
+  application's PostgreSQL database returned zero users, credential
+  accounts, owner or admin memberships, and organizations. The bootstrap
+  row had a current reservation at query time and showed setup incomplete
+  with no owner recorded.
+- **Email verification.** Better Auth has email/password signup enabled
+  and `requireEmailVerification: false`. Email verification did not block
+  creation. The configured administrator email still has to match the
+  reserved email.
+- **Origin configuration.** The running process had `HARLY_URL` set to the
+  Codespaces port 3000 HTTPS origin and included that origin in
+  `HARLY_DEV_ORIGINS`. The development allowlist excluded
+  `http://localhost:3000`. Better Auth uses the canonical URL as its base
+  URL and checks the request origin against its trusted origins. Its
+  middleware logged the rejected origin, but the available logs do not
+  establish whether the browser or a forwarding layer supplied or caused
+  the localhost value.
+
+To verify a later retry, use **Open in Browser** for private port 3000 and
+keep the setup claim, signup, and onboarding on the same forwarded HTTPS
+origin. If signup still reports an invalid origin, inspect the browser
+Network entry for the signup request URL and its Origin and Referer headers.
+Do not capture cookies or request bodies in the project record. AP-05b
+submitted no new signup and changed no application code, database records,
+credentials, or authentication configuration.
