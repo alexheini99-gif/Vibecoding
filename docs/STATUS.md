@@ -16,6 +16,7 @@ area.
 | AP-05 – Browser and API access | Partially verified | Loopback setup UI and health endpoints passed. The private gateway redirected to sign-in. Authenticated forwarded UI and readiness access and a synthetic attachment upload with dashboard confirmation remain outstanding. |
 | AP-05a – Browser Access Verification | Native health verified. Authenticated browser access outstanding. | Harly started on retry. Both loopback health routes returned HTTP 200. The port 3000 gateway redirected unauthenticated requests to GitHub sign-in. |
 | AP-05b – Initial administrator signup investigation | Cause identified | Better Auth rejected the signup origin with HTTP 403. The database had no administrator and setup was incomplete. A successful signup remains unverified. |
+| AP-05c – Authentication Fix | Fix implemented. Browser verification pending. | Codespaces request replay passed the origin check. Signed-in setup authorization, administrator registration, fresh login, and dashboard access remain pending. |
 | AP-06 – Baseline tests | Mixed results | Default tests, lint, owner setup integration and maintenance scripts passed. Web PostgreSQL and isolated automation and signing integration reported failures. The privileged fixture retry passed. The production build was blocked and development Playwright had four failures. |
 
 ## AP-01 – Agent Initialization
@@ -231,3 +232,55 @@ Network entry for the signup request URL and its Origin and Referer headers.
 Do not capture cookies or request bodies in the project record. AP-05b
 submitted no new signup and changed no application code, database records,
 credentials, or authentication configuration.
+
+## AP-05c – Authentication Fix
+
+Implemented on 7 December 2026 in the native GitHub Codespace. The latest
+failed attempt reached the app: at 16:42 UTC the setup claim returned HTTP 200,
+then Better Auth rejected signup with HTTP 403 after seeing
+`http://localhost:3000`. The client uses a relative auth endpoint and the
+server trusts the canonical forwarded HTTPS URL. The failure matches the
+[reported Codespaces forwarding rewrite](https://github.com/orgs/community/discussions/147513):
+the proxy can replace the same-origin browser Origin with the local HTTP
+listener while leaving the public Host and Referer. The exact headers from
+the user's failed browser request were unavailable.
+
+- `harly/apps/web/src/app/api/auth/[...all]/route.ts` restores the canonical
+  Origin for auth POST requests in Codespaces development only. It requires the
+  configured forwarded HTTPS URL, its exact Host and a matching HTTPS Referer,
+  `Sec-Fetch-Site: same-origin`, and the exact loopback origin
+  `http://localhost:3000`. Better Auth still applies its origin and CSRF checks.
+  The change does not add localhost to the trusted-origin list or trust
+  caller-supplied forwarding headers.
+- `harly/apps/web/src/app/(public)/setup/SetupClaimForm.tsx` reads the actual
+  input on submit. This lets a browser-filled value work without a React change
+  event. The empty field is handled by native required-field validation. The
+  pending and completed states still disable submission.
+- `harly/CHANGELOG.md` records the compatibility fixes under Unreleased.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Signup origin rejection | Reproduced | Before the fix, a local request replay with the forwarded Host, matching Referer, same-origin fetch metadata, loopback Origin, and an empty signup body returned HTTP 403 `INVALID_ORIGIN`. |
+| Origin restoration | Passed in replay | After the fix, the same request reached signup body validation and returned HTTP 400 `VALIDATION_ERROR`. No signup was attempted with a valid body. |
+| Origin rejection preserved | Passed in replay | Cross-site fetch metadata, an unrelated Referer, a mismatched Host, and an unrelated Origin each returned HTTP 403 `INVALID_ORIGIN`. |
+| Setup input interaction | Passed in loopback Chromium | Setting the input value without dispatching a change event left the button usable. Submitting an intentionally invalid fixture value returned HTTP 401 and rendered the form error. |
+| Static checks | Passed | ESLint on both changed TypeScript files and `git diff --check` passed. |
+| Private forwarded browser flow | Pending | The unauthenticated gateway returned HTTP 302. A signed-in browser is still needed to verify valid setup authorization, account creation, workspace onboarding, fresh login, and dashboard access. |
+
+### Signed-in browser verification
+
+1. In the Codespace **Ports** tab, confirm that port **3000** is **Private** and
+   select **Open in Browser**. Sign in to GitHub with an account that can access
+   the Codespace. Use the forwarded HTTPS URL in a regular browser tab.
+2. Reload `/setup` and authorize with the existing setup token from the local
+   configuration. If another browser session still holds a claim, use that tab
+   or wait for its 15-minute claim to expire. Keep the claim and signup in the
+   same browser session.
+3. On `/signup`, enter the configured initial administrator email and a
+   password, then complete onboarding with a fictional workspace. Confirm the
+   dashboard loads.
+4. Sign out, open `/login` on the same HTTPS origin, sign in with the new
+   administrator, and confirm the dashboard loads again. Record only outcomes
+   and sanitized errors. If signup is still rejected, compare the request
+   origin and referrer in the browser with the server log without recording
+   cookies or request bodies.

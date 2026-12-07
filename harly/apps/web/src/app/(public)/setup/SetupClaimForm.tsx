@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 export function SetupClaimForm() {
   const t = useTranslations("accessSetup");
-  const [token, setToken] = useState("");
+  const tokenInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
@@ -13,6 +13,9 @@ export function SetupClaimForm() {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // EDU-MOD [AP-05c]: Read the submitted field so browser autofill works
+    // even when it did not send a React change event.
+    const token = tokenInput.current?.value ?? "";
     setError(null);
     setPending(true);
     try {
@@ -55,12 +58,9 @@ export function SetupClaimForm() {
           type="password"
           autoComplete="one-time-code"
           autoFocus
-          value={token}
+          ref={tokenInput}
           disabled={done}
-          onChange={(event) => {
-            setToken(event.target.value);
-            setError(null);
-          }}
+          onChange={() => setError(null)}
           placeholder={t("tokenPlaceholder")}
           className="mt-2 w-full border-0 border-b border-input bg-transparent pb-2.5 font-mono text-base sm:text-sm text-foreground outline-none transition placeholder:font-sans placeholder:text-muted-foreground focus:border-ring disabled:opacity-60"
           required
@@ -75,7 +75,7 @@ export function SetupClaimForm() {
 
       <button
         type="submit"
-        disabled={pending || !token || done}
+        disabled={pending || done}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-pine-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100 motion-reduce:active:scale-100"
       >
         {done ? (

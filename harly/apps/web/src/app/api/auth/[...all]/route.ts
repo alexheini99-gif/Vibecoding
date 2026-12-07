@@ -81,5 +81,37 @@ async function rateLimitedAuth(
   return handler(request);
 }
 
+// EDU-MOD [AP-05c]: Restore the origin of same-origin Codespaces browser
+// requests when port forwarding rewrites it to the native HTTP listener.
+function restoreCodespacesOrigin(request: Request): Request {
+  const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN } =
+    process.env;
+  const { headers } = request;
+  if (
+    process.env.NODE_ENV !== "development" ||
+    CODESPACES !== "true" ||
+    !CODESPACE_NAME ||
+    !GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN ||
+    headers.get("origin") !== "http://localhost:3000" ||
+    headers.get("sec-fetch-site") !== "same-origin"
+  ) {
+    return request;
+  }
+
+  const host = `${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
+  const origin = `https://${host}`;
+  if (
+    process.env.HARLY_URL !== origin ||
+    headers.get("host") !== host ||
+    !headers.get("referer")?.startsWith(`${origin}/`)
+  ) {
+    return request;
+  }
+
+  const restored = new Headers(headers);
+  restored.set("origin", origin);
+  return new Request(request, { headers: restored });
+}
+
 export const GET = (request: Request) => rateLimitedAuth(request, handlers.GET);
-export const POST = (request: Request) => rateLimitedAuth(request, handlers.POST);
+export const POST = (request: Request) => rateLimitedAuth(restoreCodespacesOrigin(request), handlers.POST);
