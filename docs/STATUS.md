@@ -17,3 +17,29 @@ Architect, Developer, QA and Reviewer are flexible responsibilities. Direct user
 ### Recommended next step
 
 Open the repository in a GitHub Codespace and follow the [native baseline verification guide](../README.md#verification-in-codespaces).
+
+## AP-02 – Codespaces Configuration Verification
+
+| Item | Result |
+| --- | --- |
+| Completion | Static review complete on 7 December 2026. Runtime suitability is pending. |
+| Reviewed revision | `main` at `c34d6cc0e4e8696b971baf7d42b34bef603f977a` |
+| Execution environment | Local Windows workspace at `D:\Vibecoding`. `CODESPACES`, `CODESPACE_NAME` and `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` were absent. |
+| Blocker | Live provisioning, startup and browser verification require an active GitHub Codespace and a work package that authorizes execution. |
+
+### Completed checks
+
+- Read the project and QA instructions and reviewed [the dev container configuration](../.devcontainer/devcontainer.json) and [its native setup script](../scripts/harly-native.sh). JSON parsing, the lifecycle shell syntax, Bash syntax and Git line-ending checks passed.
+- Confirmed availability of the Ubuntu 24.04 image, Node.js 22.23.5 Linux releases, pnpm 9.15.0 and Ubuntu's PostgreSQL 16 package. Node and pnpm match Harly's workspace metadata. The published image metadata declares `vscode` as its remote user. [Ubuntu base image](https://github.com/devcontainers/images/tree/main/src/base-ubuntu) · [Node.js release checksums](https://nodejs.org/dist/v22.23.5/SHASUMS256.txt) · [pnpm package metadata](https://registry.npmjs.org/pnpm/9.15.0) · [Ubuntu package](https://packages.ubuntu.com/noble/postgresql-16)
+- Traced the native startup through PostgreSQL's `initdb`, `pg_ctl` and `psql`, Harly's existing `db:migrate:local` target, and the web package's `next dev`. Git ignores the generated environment file, database and uploads. The app port is 3000, while PostgreSQL listens on loopback at port 55432. Codespaces supplies the variables used to build the HTTPS browser origin. [Codespaces environment variables](https://docs.github.com/en/codespaces/developing-in-a-codespace/default-environment-variables-for-your-codespace) · [Port forwarding defaults](https://docs.github.com/en/codespaces/reference/security-in-github-codespaces#port-forwarding)
+
+### Findings and prerequisites
+
+- The configuration leaves `waitFor` at its default, so the editor can become available before `postCreateCommand` finishes. Wait for the creation log to show successful setup before starting Harly. [Dev Container lifecycle schema](https://github.com/devcontainers/spec/blob/main/schemas/devContainer.base.schema.json)
+- Creation runs the setup script, which starts the project PostgreSQL cluster after dependency installation. Ubuntu's packaging may also create a default system cluster. Confirm the application uses the workspace cluster on port 55432 during live verification.
+- Keep `harly/.env.local` with its corresponding database state. If the file is lost while the cluster survives, setup generates a new password but skips rotation for the existing database role. Startup then fails authentication until the credentials are reconciled.
+- Initial provisioning requires package registry access, a writable workspace, and a non-root lifecycle user with working `sudo`. Confirm Node.js/Corepack, Bash, OpenSSL, `flock`, the `C.UTF-8` locale, and availability of ports 3000 and 55432 in the Codespace. Playwright additionally requires Chromium and its system libraries for browser tests.
+
+### Outstanding checks
+
+Provision a fresh Codespace and inspect the creation log once runtime verification is authorized. Confirm native dependency installation and database migrations, then check Harly's health endpoints and owner setup through the private forwarded port. Continue with the [existing Codespaces verification procedure](../README.md#verification-in-codespaces). AP-02 used metadata inspection and syntax checks only. The setup hook, PostgreSQL, Harly and the application test suites were not run.
