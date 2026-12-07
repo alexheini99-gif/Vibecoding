@@ -18,7 +18,7 @@
     "@harly/emails": "workspace:*",
     "better-auth": "^1.7.7",
     "drizzle-orm": "0.45.2",
-    "fast-xml-parser": "5.10.1",
+    "fast-xml-parser": "5.12.1",
     "resend": "^6.12.3"
   },
   "scripts": {

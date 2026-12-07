@@ -23,6 +23,9 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 <!-- EDU-MOD [AP-11a]: Record the targeted Next.js security update for operators. -->
 - Update Next.js and its ESLint configuration to 16.4.6 to include the November 2026 security fixes.
 
+<!-- EDU-MOD [AP-11b]: Record the security floors for the affected dependency paths. -->
+- Update DOMPurify to 3.5.0, fast-xml-parser to 5.12.1, and Terser to 5.51.3 to address published security advisories.
+
 ## [0.5.3] - 2026-11-22
 
 This patch release fixes connecting Claude and other MCP apps, makes the AI answer in the language of your jobs and candidates, and fixes invitations, application emails, resume parsing from public applications and the Deploy to DigitalOcean button. No migrations.
