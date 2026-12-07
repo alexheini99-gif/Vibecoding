@@ -42,4 +42,12 @@ The user is the project owner and may issue instructions directly to any assista
 - Verification: read [agents/QA.md](agents/QA.md).
 - Review: read [agents/REVIEWER.md](agents/REVIEWER.md).
 
-Before each work package, read relevant project documentation and upstream instructions. Use PLAN → IMPLEMENT → TEST → REVIEW → APPROVE as the default workflow for substantial work; combine or skip stages when appropriate to the user's direct request, while reporting any verification that remains outstanding. Keep scope explicit; report blockers, assumptions, and deviations. Never treat a planned or implemented feature as verified without evidence. Update relevant documentation after each work package; maintain docs/STATUS.md as the handoff record once created. Do not push without user authorization.
+Before each work package, read relevant project documentation and upstream instructions. Use PLAN → IMPLEMENT → TEST → REVIEW → APPROVE as the default workflow for substantial work; combine or skip stages when appropriate to the user's direct request, while reporting any verification that remains outstanding. Keep scope explicit; report blockers, assumptions, and deviations. Never treat a planned or implemented feature as verified without evidence. Update relevant documentation after each work package; maintain docs/STATUS.md as the mandatory handoff record. Do not push without user authorization.
+
+## Work package documentation (AP-07)
+
+- After every work package, including investigation, documentation-only and blocked tasks, append a dated entry to [docs/STATUS.md](docs/STATUS.md). Preserve earlier entries and reconcile the overview table when applicable.
+- Include the work package ID/title, date, status (Pending, In Progress, Completed, Partially Verified or Blocked), changes, affected files, actual verification and results, remaining blockers, and recommended next step. Include the reviewed or associated code commit when known; do not require a self-referential commit hash.
+- Distinguish planned, implemented and verified functionality. Never mark unexecuted tests as passed. Record important decisions in docs/DECISIONS.md and update requirements or architecture when affected.
+- Direct tasks without an existing ID may use a descriptive unique identifier. Documentation-only tasks may be performed locally or via GitHub without a Codespace. Runtime and integration verification still takes place in Codespaces.
+- Never record credentials, tokens, private session data or student information. Commit and push when authorized; report any unpublished changes.
