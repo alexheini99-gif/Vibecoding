@@ -2,7 +2,7 @@ aw# Project status
 
 ## Work package status
 
-Current handoff as of 13 December 2026, based on published main through `47c299d` (13 December). Historical records below retain their original test outcomes; later evidence supersedes earlier pending items only where explicitly verified. AP-04 through AP-06 group the original baseline evidence by verification area.
+Current handoff as of 13 December 2026, based on published main through `b0c34be` (13 December). Historical records below retain their original test outcomes; later evidence supersedes earlier pending items only where explicitly verified. AP-04 through AP-06 group the original baseline evidence by verification area.
 
 | Work package | Status | Evidence and remaining checks |
 | --- | --- | --- |
@@ -23,7 +23,8 @@ Current handoff as of 13 December 2026, based on published main through `47c299d
 | AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
 | AP-11a – Next.js Security Update | Completed | The seven Next.js advisories cleared. Native startup and health passed. The AP-11b login follow-up verified forwarded administrator sign-in and dashboard access. |
 | AP-11b – Remaining dependency security remediation | Completed | All five advisories cleared. Frozen installation, lint, typecheck and native health passed. The login follow-up verified administrator dashboard access through the private forwarded address. |
-| AP-12 – Production build | Partially Verified | Turbopack standalone runs. Webpack failed and forwarded administrator sign-in returned 403. |
+| AP-12 – Production build | Completed via AP-12a | Clean Turbopack standalone build and production authentication verified through private loopback TLS. The default webpack build and Codespaces HTTP gateway limitations remain. |
+| AP-12a – Production runtime verification | Completed | Fresh administrator sign-in, workspace activation and dashboard actions passed through the Origin-preserving local HTTPS ingress. |
 | AP-13 – Integration tests | Pending | Investigate baseline failures and add authentication regression coverage. |
 | AP-14 – Playwright tests | Pending | Repeat against production build; verify fresh onboarding and authentication flows. |
 | AP-15 – Application workflow | Pending | Fictional application, attachment upload and dashboard confirmation. |
@@ -32,7 +33,7 @@ Current handoff as of 13 December 2026, based on published main through `47c299d
 
 ## Current handoff
 
-The AP-11b production audit found zero known vulnerabilities with audit exclusions removed. Administrator sign-in and dashboard access passed at the private HTTPS Codespaces address. The production standalone server passed local smoke checks. Fresh production sign-in is blocked at the private gateway. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
+The AP-11b production audit cleared the then-known advisories with audit exclusions removed. AP-12a verified a clean Turbopack standalone build and two production administrator sessions over private loopback HTTPS inside Codespaces. The Codespaces web gateway still has the AP-12 Origin mismatch, and webpack remains unverified. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups. See the [roadmap](ROADMAP.md) for execution order.
 
 ## Commit reconciliation
 
@@ -645,3 +646,123 @@ The owner reported a sign-in error through the private HTTPS address. Both produ
 The first forwarded direct dashboard GET returned 200 in 1.854 s server time, consistent with an existing session. The subsequent dashboard Server Action returned 500 in 155 ms. Next rejected the mismatch between forwarded host and rewritten Origin. A successful GET alone does not establish a working administrator workflow.
 
 Changed files: docs/STATUS.md and docs/ROADMAP.md. Only ignored build outputs and temporary measurement files were needed for the run. No tracked application, dependency or configuration changes. Native production server left running on private port 3000. Next step within AP-12 is to verify with private HTTPS ingress that preserves the browser Origin, repeat fresh admin sign-in and dashboard interaction, and confirm the build from a clean cache. Default webpack remains unresolved. AP-13 and broader suites were not started.
+
+## AP-12a – Production runtime verification
+
+13 December 2026 / Completed for the clean Turbopack build and private loopback HTTPS runtime. Started from published main `b0c34be`. Native Codespaces with two CPUs, 7.8 GiB RAM, no swap, Node 22.23.5, pnpm 9.15.0 and Next.js 16.4.6. Stopped the AP-12 web process for the clean build. PostgreSQL stayed running on loopback. Used a newly created database populated by Harly's existing Playwright fixture setup for administrator testing. The regular database and account credentials were preserved. Runtime uses production mode with the normal auth and CSRF checks and the E2E runtime override off.
+
+The AP-12 production requests reached the web app with the Codespaces HTTPS forwarded host and an HTTP loopback Origin. Better Auth rejected the login POST and Next.js rejected the dashboard Server Action. The same-origin restoration helper is scoped to development. Codespaces web forwarding remains suitable for assets and basic GET smoke checks. Fresh sign-in and Server Actions through that gateway remain blocked by its observed rewrite. The alternative test ingress terminates TLS with socat and relays the HTTP stream byte for byte to the standalone listener. Both listeners bind to loopback. The browser resolves a reserved test hostname to loopback inside the Codespace, so the browser sends the configured HTTPS Origin and the original Host. The socat listener is a local verification tool. External access through a Codespaces TCP tunnel was not exercised. See [GitHub's port forwarding documentation](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace?tool=cli).
+
+### Clean production build and startup
+
+Start a fresh Bash shell at repository root in an initialized Codespace with the Node and pnpm versions above, the frozen dependencies installed, native PostgreSQL running, and ports 3330 and 3443 available. Stop the previous web process for build headroom and retain PostgreSQL. Harly requires a named HTTPS production origin. The local browser maps this test hostname to loopback.
+
+```bash
+# EDU-MOD [AP-12a]: Set up local HTTPS without exposing a Codespaces web port.
+set -e
+umask 077
+export AP12A_RUN="$(mktemp -d /tmp/harly-ap12a.XXXXXX)"
+export HARLY_URL=https://harly.ap12a.test:3443
+export UPLOADS_DIR="$AP12A_RUN/uploads"
+mkdir -p "$UPLOADS_DIR"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 \
+  -subj '/CN=harly.ap12a.test' -addext 'subjectAltName=DNS:harly.ap12a.test' \
+  -keyout "$AP12A_RUN/tls.key" -out "$AP12A_RUN/tls.crt"
+
+# EDU-MOD [AP-12a]: Move existing build output aside and run the complete Turbopack build.
+cd harly/apps/web
+if [[ -d .next ]]; then mv .next "$AP12A_RUN/previous-next"; fi
+test ! -e .next
+(
+  export UV_THREADPOOL_SIZE=2 RAYON_NUM_THREADS=1 MALLOC_ARENA_MAX=2 HARLY_DISABLE_WEBPACK_BUILD_WORKER=0
+  export DOTENV_CONFIG_PATH=../../.env.local
+  export NODE_OPTIONS="--max-old-space-size=3100 --require=$PWD/../../node_modules/dotenv/config"
+  time node node_modules/next/dist/bin/next build --turbopack
+)
+app=.next/standalone/apps/web
+mkdir -p "$app/.next/static" "$app/public"
+cp -R .next/static/. "$app/.next/static/"
+cp -R public/. "$app/public/"
+cmp .next/BUILD_ID "$app/.next/BUILD_ID"
+```
+
+With `AP12A_RUN` available, start the ingress from a second shell. socat 1.8.0.0 was used. `verify=0` on this TLS **listener** means it does not request client certificates. The test client still validates the server certificate.
+
+```bash
+# EDU-MOD [AP-12a]: Preserve the browser's HTTP headers while terminating private TLS.
+socat "OPENSSL-LISTEN:3443,bind=127.0.0.1,reuseaddr,fork,cert=$AP12A_RUN/tls.crt,key=$AP12A_RUN/tls.key,verify=0,min-version=TLS1.2" \
+  TCP4:127.0.0.1:3330
+```
+
+For a repeatable smoke test, create a fresh database and seed the upstream browser fixture. Run this from the build shell in `harly/apps/web`. The two database URLs remain in a mode-0600 file.
+
+```bash
+# EDU-MOD [AP-12a]: Seed a separate fixture database with the existing migrations and workspace-owner fixture.
+repo_root="$(git rev-parse --show-toplevel)"
+fixture_db="harly_ap12a_${AP12A_RUN##*.}"
+/usr/lib/postgresql/16/bin/createdb -h "$repo_root/.harly-native/run" -p 55432 \
+  -U native_admin -O harly "$fixture_db"
+node --env-file=../../.env.local - "$AP12A_RUN" "$fixture_db" <<'JS'
+const [runDir, database] = process.argv.slice(2);
+if (!/^harly_ap12a_[a-zA-Z0-9]+$/.test(database)) throw new Error("Invalid fixture database name");
+const url = new URL(process.env.DATABASE_URL);
+url.pathname = "/" + database;
+require("node:fs").writeFileSync(
+  runDir + "/fixture.env",
+  "HARLY_E2E_DATABASE_URL=" + url.href + "\nDATABASE_URL=" + url.href + "\n",
+  { mode: 0o600 },
+);
+JS
+node --env-file="$AP12A_RUN/fixture.env" --import ../../node_modules/tsx/dist/loader.mjs \
+  --input-type=module -e 'import fixture from "./e2e/global-setup.ts"; await fixture.default();'
+```
+
+Start the standalone server from the build shell. For the administrator smoke test, add `--env-file="$AP12A_RUN/fixture.env"` after `--env-file=../../.env.local` to select the isolated fixture database. The test env file sets `DATABASE_URL` and `HARLY_E2E_DATABASE_URL` to the new database only.
+
+```bash
+# EDU-MOD [AP-12a]: Serve the standalone artifact privately with normal production authentication.
+NODE_ENV=production HARLY_E2E=false HOSTNAME=127.0.0.1 PORT=3330 \
+  node --env-file=../../.env.local "$app/server.js"
+```
+
+Check readiness in a separate shell with the test certificate and exact hostname binding. The browser smoke test uses Playwright Chromium with `--host-resolver-rules=MAP harly.ap12a.test 127.0.0.1` and `--ignore-certificate-errors-spki-list` set to the SHA-256 SPKI pin of that local leaf only. Other TLS errors remain enforced. A browser with the test certificate in a temporary trust store can use the same hostname.
+
+```bash
+# EDU-MOD [AP-12a]: Validate TLS and database readiness through the same private ingress.
+curl --fail --noproxy '*' --cacert "$AP12A_RUN/tls.crt" \
+  --resolve harly.ap12a.test:3443:127.0.0.1 https://harly.ap12a.test:3443/api/health/ready
+openssl x509 -in "$AP12A_RUN/tls.crt" -pubkey -noout |
+  openssl pkey -pubin -outform DER |
+  openssl dgst -sha256 -binary |
+  openssl base64 -A
+```
+
+### Build results
+
+| Clean build attempt | Wall time and exit | Observed outcome |
+| --- | --- | --- |
+| Initial trial with localhost origin | 38.848 s, 143 | Intentionally stopped to choose a named TLS origin that Harly accepts in production. |
+| Empty `.next`, persistent Turbopack cache enabled | 201.064 s, 143 | Compiled in 2.6 min. Terminated during TypeScript after writing the filesystem cache. Lowest sampled system available RAM 853 MiB. The sender of SIGTERM is unknown. |
+| Empty `.next`, persistent Turbopack cache off in Codespaces | 328.944 s, 0 | Compiled in 2.3 min, TypeScript passed in 2.8 min, generated 56/56 static pages. User CPU 369.558 s, system CPU 14.960 s. Lowest sampled system available RAM 1554 MiB. |
+
+Memory samples were taken every two seconds. Cgroup OOM and OOM-kill counters stayed at zero. Workspace volume had 20 GiB free after verification. The retry used the same compiler, thread and heap settings. Its only build configuration change disables persistent Turbopack cache in Codespaces production builds, so it avoids overlap between cache writes and TypeScript. The retry succeeded in the measured environment. The cause of the earlier signal remains unknown. Repeated builds in Codespaces give up persistent Turbopack cache reuse. Matching build IDs, 216 MiB standalone output with assets and no packaged .env files were verified. Focused `pnpm exec eslint next.config.ts` in `harly/apps/web` and `git diff --check` passed. The full integration and Playwright suites were outside this package.
+
+### Production runtime results
+
+Both Chromium runs used new browser contexts without an existing Harly session. Each submitted the password form for the fixture workspace owner, confirmed activation, and verified a Secure, HttpOnly session cookie. Both opened the administrator dashboard, expanded the checklist, hid it, reloaded to verify that the change persisted, then restored it via the account menu and confirmed that it reappeared. The first exploratory run had a Playwright click timeout on the restore menu item outside the viewport. The completed runs selected that item by keyboard. Browser Origin matched the configured HTTPS origin on the tested auth and Server Action POSTs. The protected dashboard loaded and the actions changed only fixture state.
+
+Single samples below are Chromium request time to response headers rounded to milliseconds. Cold means the first browser flow after restarting the standalone process. Warm means a new browser context immediately afterward on the same process. PostgreSQL remained running in both runs. The numbers represent request latency through local TLS to the first response byte.
+
+| Route or action | Cold | Warm | Both statuses |
+| --- | ---: | ---: | ---: |
+| Home GET | 1695 ms | 48 ms | 200 |
+| Login GET | 305 ms | 90 ms | 200 |
+| Password sign-in POST | 777 ms | 134 ms | 200 |
+| Workspace activation POST | 64 ms | 195 ms | 200 |
+| Dashboard GET | 935 ms | 362 ms | 200 |
+| Hide checklist Server Action | 369 ms | 302 ms | 200 |
+| Restore checklist Server Action | 134 ms | 130 ms | 200 |
+
+Both `/api/health/live` and `/api/health/ready` returned HTTP 200 through certificate-validated TLS. The final warmed curl probes took 51 ms and 52 ms end to end. PostgreSQL remained PID 4011. Stopped the temporary TLS and fixture app processes, removed their disposable database and temporary credential files, and restored the prior AP-12 production preview on port 3000 with its original database. The restored preview returned 200 locally for login, liveness and readiness. An unauthenticated external gateway request returned 302.
+
+Changed files are `harly/apps/web/next.config.ts`, `harly/CHANGELOG.md`, `docs/STATUS.md`, `docs/ROADMAP.md` and `docs/DECISIONS.md`. The unresolved limitations are the default upstream webpack build and authenticated admin use through the Codespaces web gateway. An external private TCP tunnel or an approved HTTPS reverse proxy that preserves Origin and validates ingress headers would require separate verification before use from another machine. AP-13 was not started.

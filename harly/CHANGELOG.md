@@ -15,6 +15,9 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Fixed
 
+<!-- EDU-MOD [AP-12a]: Document the Codespaces build resource setting. -->
+- Skip persistent Turbopack production build caching in Codespaces to reduce memory pressure during type checking.
+
 <!-- EDU-MOD [AP-11b-LOGIN]: Record the password form compatibility fix. -->
 - The password sign-in form accepts browser-filled email and password values.
 - Codespaces development login controls remain interactive when the React debug WebSocket is unavailable.

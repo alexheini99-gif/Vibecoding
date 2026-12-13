@@ -36,6 +36,10 @@ const nextConfig: NextConfig = {
           memoryBasedWorkersCount: false,
           parallelServerBuildTraces: false,
           parallelServerCompiles: false,
+          // EDU-MOD [AP-12a]: Avoid overlapping Turbopack cache writes and type checking in Codespaces.
+          ...(process.env.CODESPACES === "true" && {
+            turbopackFileSystemCacheForBuild: false,
+          }),
           // Some constrained runners can leave the isolated worker waiting
           // indefinitely. CI keeps the faster worker by default, while this
           // escape hatch makes the build recoverable for those environments.
