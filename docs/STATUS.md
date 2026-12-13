@@ -22,7 +22,6 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 | AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
 | AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
 | AP-11a – Next.js Security Update | Partially Verified | The patched lockfile removed the seven Next.js findings from the production audit. Five other advisories and the Codespaces startup and authenticated smoke checks remain outstanding. |
-
 | AP-11b – Remaining dependency security remediation | Pending | Five audit advisories; repeat AP-11a runtime checks in Codespaces. |
 | AP-12 – Production build | Pending | Previous builds exited 143. |
 | AP-13 – Integration tests | Pending | Investigate baseline failures and add authentication regression coverage. |
