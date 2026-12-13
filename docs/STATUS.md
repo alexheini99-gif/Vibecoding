@@ -21,8 +21,8 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 | AP-09 – Provisional university hosting | Complete (documentation only) | Hosting assumptions and outstanding deployment checks recorded; hosting itself is not confirmed or verified. |
 | AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
 | AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
-| AP-11a – Next.js Security Update | Partially Verified | The patched lockfile removed the seven Next.js findings from the production audit. Five other advisories and the Codespaces startup and authenticated smoke checks remain outstanding. |
-| AP-11b – Remaining dependency security remediation | Pending | Five audit advisories; repeat AP-11a runtime checks in Codespaces. |
+| AP-11a – Next.js Security Update | Completed | The seven Next.js advisories cleared. AP-11b verified native startup, health and a fresh administrator sign-in through the private forwarded port. The warning did not recur in the checked surfaces. |
+| AP-11b – Remaining dependency security remediation | Completed | All five advisories cleared. Frozen installation, lint, typecheck, native health and forwarded administrator dashboard access passed. |
 | AP-12 – Production build | Pending | Previous builds exited 143. |
 | AP-13 – Integration tests | Pending | Investigate baseline failures and add authentication regression coverage. |
 | AP-14 – Playwright tests | Pending | Repeat against production build; verify fresh onboarding and authentication flows. |
@@ -32,7 +32,7 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 
 ## Current handoff
 
-Next action: AP-11b in a connected Codespace. Next.js 16.4.6 is committed; Windows installation, lint and typecheck passed. Codespaces runtime verification after the update remains pending. Five other advisories remain in the last recorded audit. See [roadmap](ROADMAP.md) for the execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
+AP-11b is complete. The production audit found zero known vulnerabilities with audit exclusions removed. The production build remains pending under AP-12. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
 
 ## Commit reconciliation
 
@@ -42,6 +42,7 @@ Next action: AP-11b in a connected Codespace. Next.js 16.4.6 is committed; Windo
 | `11fc160` – Codespace 2nd | README and status | Test commands and baseline evidence (AP-03–06). |
 | `b5052ad` – Merge branch main | STATUS.md | Historical merge conflict, subsequently resolved by `c88768d` (AP-03a). |
 | `3f34eff` – Codespace v3 | Web manifest, lockfile, upstream changelog, decisions and status | AP-11a security patch and Windows verification; title does not establish Codespaces execution. |
+| `90ba3f2` – Codespace commit 4 | Web, auth and workspace manifests, lockfile, upstream changelog, decisions and status | AP-11b security updates. The dated AP-11b entry records the subsequent verification against the published changes. |
 
 The project owner reports that some commits were made following restarts. These are grouped by their actual contents rather than treated as independent completed work packages. No history is rewritten. Only the published main branch was visible during reconciliation; unpushed workspace changes are not covered.
 
@@ -523,3 +524,37 @@ Resume AP-11a in a connected Codespace. Repeat the frozen install there, restart
 ## DOC-RECON-01 – Documentation reconciliation
 
 13 December 2026 / Completed (documentation only). Reviewed main through `3f34eff`, inspected the four generically named/merge commits above, and reconciled the current overview with historical evidence. Affected files: docs/STATUS.md and docs/ROADMAP.md. No source changes or application tests. Unpublished restart work cannot be assessed. Next: AP-11b.
+
+## AP-11b – Dependency Security Remediation
+
+| Item | Result |
+| --- | --- |
+| Date / status | 13 December 2026 / Completed |
+| Associated commits | The dependency implementation is in `90ba3f2`. Verification started on synchronized `main` at `73b4cc9`. The working tree was clean before and after the fast-forward-only pull. |
+| Environment | GitHub Codespaces on Linux (`CODESPACES=true`), Node.js 22.23.5 and pnpm 9.15.0. |
+| Affected files | Implementation: `harly/apps/web/package.json`, `harly/packages/auth/package.json`, `harly/package.json`, `harly/pnpm-lock.yaml`, `harly/CHANGELOG.md` and `docs/DECISIONS.md`. This verification updates `docs/STATUS.md` and `docs/ROADMAP.md`. |
+
+### Dependency changes
+
+- The web manifest pins DOMPurify to 3.5.0, the first version covering both AP-11a DOMPurify advisories. A workspace override brings older 3.x resolutions, including the dependency of the `@types/dompurify` stub, onto the same version. [High advisory](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) · [Moderate advisory](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q)
+- The auth manifest pins fast-xml-parser to 5.12.1. A workspace override also updates older 5.x resolutions for Better Auth SSO, AWS SDK XML Builder and Mintlify Scraping. AWS SDK XML Builder and Mintlify Scraping previously pinned 5.7.3. [Moderate advisory](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc) · [Low advisory](https://github.com/advisories/GHSA-474x-hrwr-fgx4)
+- The workspace manifest explicitly provides Terser 5.51.3 as a development dependency, satisfying Vite's optional `^5.16.0` peer and keeping minification available. [Moderate advisory](https://github.com/advisories/GHSA-6jpm-p5cq-9q44)
+- New lockfile versions are limited to the three targets and required XML-parser dependencies (`@nodable/entities`, `fast-xml-builder`, `is-unsafe` and `strnum`).
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Lockfile and frozen install | Passed across all 13 workspace projects. `pnpm install --lockfile-only --no-frozen-lockfile` reproduced the published lockfile. The SHA-256 stayed the same after `pnpm install --frozen-lockfile`. |
+| Production audit | `pnpm audit --prod` reported zero known vulnerabilities on the current lockfile. With the pre-existing ignore list removed in a temporary manifest, the AP-11a lockfile reproduced all five advisories across seven findings, and the AP-11b lockfile reported zero. |
+| Dependency smoke checks | The installed XML parser parsed a fictional XML fixture and Terser minified a sample JavaScript function. |
+| Route types | `pnpm --filter web exec next typegen` passed. |
+| Lint and typecheck | `pnpm lint --force` passed one task with zero cache hits. The first Codespaces typecheck ended with exit 143 in the web task. With the web server stopped, `NODE_OPTIONS=--max-old-space-size=4096 pnpm typecheck --force --concurrency=1 --env-mode=loose` passed all six tasks with zero cache hits. |
+| Initial native startup | `bash scripts/harly-native.sh start` started Next.js 16.4.6 using the existing database and credentials. Both health endpoints returned HTTP 200 on loopback. Home and login probes initially timed out during compilation. Login then returned HTTP 200, and the unauthenticated dashboard returned HTTP 307. Local Chromium reached the rendered sign-in form. |
+| Native restart after typecheck | Home, login, liveness and database readiness each returned HTTP 200. Unauthenticated dashboard routing returned HTTP 307. |
+| Next.js warning | No security warning appeared in the startup log or on the local sign-in page. The original warning text remains unavailable for exact comparison. |
+| First forwarded browser check | The unauthenticated gateway probe returned HTTP 302. The owner reported no response from the forwarded browser. Fresh administrator authentication and dashboard access were not established by this attempt. |
+| Forwarded browser retry | After the native restart, the project owner confirmed that fresh sign-in with the existing administrator account reached the dashboard through the private forwarded port and that no Next.js security warning appeared. This closes the AP-11a runtime follow-up. |
+| Full build and broader suites | Production build (AP-12), integration suites and the full Playwright suite were unexecuted. |
+
+No unresolved findings were reported by the production audit and no AP-11b blocker remains. The production build remains pending under AP-12.
