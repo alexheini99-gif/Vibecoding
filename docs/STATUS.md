@@ -2,21 +2,19 @@
 
 ## Work package status
 
-This table combines the AP-01 through AP-03 session records with the separate
-Codespaces verification run. AP-04 through AP-06 have no checked-in work package
-definitions. Their scope labels below group the available evidence by verification
-area.
+Current handoff as of 13 December 2026, based on published main through `3f34eff` (7 December). Historical records below retain their original test outcomes; later evidence supersedes earlier pending items only where explicitly verified. AP-04 through AP-06 group the original baseline evidence by verification area.
 
 | Work package | Status | Evidence and remaining checks |
 | --- | --- | --- |
 | AP-01 – Agent Initialization | Complete | Repository synchronization and project and role instruction review were recorded. |
 | AP-02 – Codespaces Configuration Verification | Static review complete. Runtime partially verified. | The baseline ran in Codespaces. Fresh provisioning and creation-log inspection remain outstanding. |
 | AP-03 – Dependency Verification | Partially verified. The Windows session was blocked. | A separate Codespaces run recorded the installed Node.js, pnpm and PostgreSQL versions and a successful frozen-lockfile setup. Creation-hook completion, the Corepack version and the workspace dependency inventory remain outstanding. |
+| AP-03a – Documentation Merge Cleanup | Complete | Reconciled the earlier merge conflict; historical evidence retained. |
 | AP-04 – Native database and app startup | Verified in Codespaces | Native PostgreSQL, both sets of migrations and native Next.js startup passed. Startup passed on retry. |
-| AP-05 – Browser and API access | Partially verified | Loopback setup UI and health endpoints passed. The private gateway redirected to sign-in. Authenticated forwarded UI and readiness access and a synthetic attachment upload with dashboard confirmation remain outstanding. |
-| AP-05a – Browser Access Verification | Native health verified. Authenticated browser access outstanding. | Harly started on retry. Both loopback health routes returned HTTP 200. The port 3000 gateway redirected unauthenticated requests to GitHub sign-in. |
-| AP-05b – Initial administrator signup investigation | Cause identified | Better Auth rejected the signup origin with HTTP 403. The database had no administrator and setup was incomplete. A successful signup remains unverified. |
-| AP-05c – Authentication Fix | Complete | Through the Codespaces gateway, setup authorization, administrator registration, workspace creation, fresh email login, dashboard access, and a dashboard Server Action returned HTTP 200. |
+| AP-05 – Browser and API access | Partially verified | Loopback health and authenticated forwarded UI passed (AP-05c, before update). Forwarded readiness and synthetic attachment upload with dashboard confirmation remain outstanding. |
+| AP-05a – Browser Access Verification | Historical checks complete; follow-up in AP-05c | Native health passed; authenticated forwarded UI was subsequently verified in AP-05c. Forwarded readiness remains unverified. |
+| AP-05b – Initial administrator signup investigation | Cause identified | Better Auth rejected the signup origin with HTTP 403. The database had no administrator and setup was incomplete. Signup subsequently passed in AP-05c. |
+| AP-05c – Authentication Fix | Core flow verified; follow-up pending | Through the Codespaces gateway, setup authorization, administrator registration, workspace creation, fresh email login, dashboard access, and a dashboard Server Action returned HTTP 200. |
 | AP-06 – Baseline tests | Mixed results | Default tests, lint, owner setup integration and maintenance scripts passed. Web PostgreSQL and isolated automation and signing integration reported failures. The privileged fixture retry passed. The production build was blocked and development Playwright had four failures. |
 | AP-07 – Documentation Standard | Complete | Mandatory work-package handoff and evidence requirements added to AGENTS.md. |
 | AP-08 – Project-specific code comments | Complete | EDU-MOD convention added to AGENTS.md, with documentation fallback for non-commentable files and deletions. |
@@ -24,6 +22,29 @@ area.
 | AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
 | AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
 | AP-11a – Next.js Security Update | Partially Verified | The patched lockfile removed the seven Next.js findings from the production audit. Five other advisories and the Codespaces startup and authenticated smoke checks remain outstanding. |
+
+| AP-11b – Remaining dependency security remediation | Pending | Five audit advisories; repeat AP-11a runtime checks in Codespaces. |
+| AP-12 – Production build | Pending | Previous builds exited 143. |
+| AP-13 – Integration tests | Pending | Investigate baseline failures and add authentication regression coverage. |
+| AP-14 – Playwright tests | Pending | Repeat against production build; verify fresh onboarding and authentication flows. |
+| AP-15 – Application workflow | Pending | Fictional application, attachment upload and dashboard confirmation. |
+| AP-16 – Reproducibility | Pending | Fresh creation hook, Corepack/inventory and project extension configuration. |
+| AP-17 – Baseline sign-off | Pending | Consolidate verification evidence; no classroom deployment approval implied. |
+
+## Current handoff
+
+Next action: AP-11b in a connected Codespace. Next.js 16.4.6 is committed; Windows installation, lint and typecheck passed. Codespaces runtime verification after the update remains pending. Five other advisories remain in the last recorded audit. See [roadmap](ROADMAP.md) for the execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
+
+## Commit reconciliation
+
+| Published commit | Actual scope | Relationship to work packages |
+| --- | --- | --- |
+| `7f634d4` – 1st in Codespace | README and five project documents | Initial baseline verification documentation (AP-02–06). |
+| `11fc160` – Codespace 2nd | README and status | Test commands and baseline evidence (AP-03–06). |
+| `b5052ad` – Merge branch main | STATUS.md | Historical merge conflict, subsequently resolved by `c88768d` (AP-03a). |
+| `3f34eff` – Codespace v3 | Web manifest, lockfile, upstream changelog, decisions and status | AP-11a security patch and Windows verification; title does not establish Codespaces execution. |
+
+The project owner reports that some commits were made following restarts. These are grouped by their actual contents rather than treated as independent completed work packages. No history is rewritten. Only the published main branch was visible during reconciliation; unpushed workspace changes are not covered.
 
 ## AP-01 – Agent Initialization
 
@@ -112,7 +133,15 @@ From the repository root in the Codespace, collect the installed versions and wo
 )
 ```
 
-## Codespaces verification results
+## AP-03a – Documentation Merge Cleanup
+
+Completed on 7 December 2026. Resolved the committed conflict in this file and
+reconciled the Windows session records with the Codespaces baseline results.
+Scanned project documentation for unresolved Git conflict markers and found none.
+The work was limited to documentation. No dependencies were installed and no
+application tests ran for AP-03a.
+
+## AP-04 to AP-06 – Codespaces verification results
 
 Verification ran in GitHub Codespaces on December 6, 2026, from project baseline
 `16e20631b66f51d178697056db7d84dc6d8c4cbb`. The workspace used Ubuntu 24.04.5,
@@ -142,7 +171,7 @@ The isolated automation run used a separately migrated local database named
 AI jobs and proposals, concurrent edits, AI chat data, auto-score events, and
 native multi-signer continuation. The fixture database was removed after each run.
 
-## Outstanding work
+### Outstanding work at the initial baseline (historical)
 
 - Review the creation log from a fresh Codespace and capture the Corepack version and workspace dependency inventory described under AP-03.
 - Verify the private forwarded UI and readiness endpoint in an authorized browser session.
@@ -152,14 +181,6 @@ native multi-signer continuation. The fixture database was removed after each ru
 - Verify operation without Internet access and production service management, scheduling, and backup and restore on a school-controlled host.
 
 See the [verification commands](../README.md#verification-in-codespaces).
-
-## AP-03a – Documentation Merge Cleanup
-
-Completed on 7 December 2026. Resolved the committed conflict in this file and
-reconciled the Windows session records with the Codespaces baseline results.
-Scanned project documentation for unresolved Git conflict markers and found none.
-The work was limited to documentation. No dependencies were installed and no
-application tests ran for AP-03a.
 
 ## AP-05a – Browser Access Verification
 
@@ -499,3 +520,7 @@ The Next.js advisories cleared from the audit are `GHSA-7qx7-33qx-rqx2`, `GHSA-f
 ### Recommended next step
 
 Resume AP-11a in a connected Codespace. Repeat the frozen install there, restart the native Harly process with the existing database and credentials, check both health endpoints and the private forwarded frontend, and verify a fresh administrator login and dashboard access. Check the startup log and browser for the original security notice. Track the remaining dependency advisories separately before shared deployment.
+
+## DOC-RECON-01 – Documentation reconciliation
+
+13 December 2026 / Completed (documentation only). Reviewed main through `3f34eff`, inspected the four generically named/merge commits above, and reconciled the current overview with historical evidence. Affected files: docs/STATUS.md and docs/ROADMAP.md. No source changes or application tests. Unpublished restart work cannot be assessed. Next: AP-11b.
