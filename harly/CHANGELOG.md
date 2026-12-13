@@ -15,6 +15,10 @@ operators. How to cut a release is in [RELEASING.md](RELEASING.md). The
 
 ### Fixed
 
+<!-- EDU-MOD [AP-11b-LOGIN]: Record the password form compatibility fix. -->
+- The password sign-in form accepts browser-filled email and password values.
+- Codespaces development login controls remain interactive when the React debug WebSocket is unavailable.
+
 <!-- EDU-MOD [AP-05c]: Record the Codespaces authentication compatibility fix. -->
 - Codespaces browser setup and sign-in handle the forwarding proxy’s origin rewrite for same-origin requests. Setup accepts a browser-filled token field.
 

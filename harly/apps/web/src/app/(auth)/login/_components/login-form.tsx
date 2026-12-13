@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -81,7 +81,8 @@ export function LoginForm({
 }) {
   const t = useTranslations("accessLogin");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // EDU-MOD [AP-11b-LOGIN]: Keep password submission disabled until the browser has attached the submit handler.
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -115,7 +116,10 @@ export function LoginForm({
     setError(null);
     setSent(false);
 
-    const trimmedEmail = email.trim();
+    // EDU-MOD [AP-11b-LOGIN]: Read live form values because autofill can bypass React change events.
+    const formData = new FormData(event.currentTarget);
+    const trimmedEmail = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
     if (!trimmedEmail || !password) {
       setError(t("invalidCredentials"));
       return;
@@ -379,7 +383,8 @@ export function LoginForm({
               name="email"
               type="email"
               autoComplete="email"
-              value={email}
+              defaultValue={email}
+              required
               onChange={(e) => { setEmail(e.target.value); setError(null); }}
               placeholder={t("emailPlaceholder")}
               className="auth-field mt-2 w-full border-0 border-b border-input bg-transparent pb-2.5 text-base md:text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring"
@@ -407,8 +412,8 @@ export function LoginForm({
                 name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setError(null); }}
+                required
+                onChange={() => setError(null)}
                 placeholder={t("passwordPlaceholder")}
                 className="auth-field w-full border-0 border-b border-input bg-transparent pb-2.5 pr-10 text-base md:text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring"
               />
@@ -430,7 +435,7 @@ export function LoginForm({
             </p>
           ) : null}
 
-          <ContinueButton pending={pending === "password"} disabled={isBusy || !email || !password} />
+          <ContinueButton pending={pending === "password"} disabled={!hydrated || isBusy} />
         </form>
       ) : null}
 

@@ -7,8 +7,8 @@ The current verification state and historical evidence are maintained in [STATUS
 | Work package | Scope | Execution environment |
 | --- | --- | --- |
 | AP-01–AP-10 | Initial setup, baseline tests, authentication fix, project rules and static review | Historical evidence in STATUS.md; remaining checks below |
-| AP-11 / AP-11a | Next.js advisory review and patch | Patch published; forwarded administrator sign-in and dashboard check pending |
-| AP-11b | Remaining dependency advisories; repeat AP-11a smoke checks | Dependency remediation verified; forwarded administrator check pending |
+| AP-11 / AP-11a | Next.js advisory review and patch | Patch published; Codespaces runtime follow-up completed |
+| AP-11b | Remaining dependency advisories; repeat AP-11a smoke checks | Completed in Codespaces |
 | AP-12 | Production build; investigate previous exit 143 | Codespaces |
 | AP-13 | Integration failures and authentication regression tests, including ingress trust checks from AP-10 | Codespaces |
 | AP-14 | Production Playwright tests; fresh onboarding and relevant settings/account flows | Codespaces |
@@ -16,7 +16,7 @@ The current verification state and historical evidence are maintained in [STATUS
 | AP-16 | Fresh provisioning, creation log, Corepack and workspace inventory; assess reproducible VS Code extension configuration | GitHub and Codespaces |
 | AP-17 | Consolidate technical verification and outstanding risks; record baseline revision | GitHub |
 
-**Next action:** Complete the AP-11b administrator check using the private forwarded port and the direct `/login` route. The AP-12 production build remains unexecuted.
+**Next pending work package:** AP-12. The production build remains unexecuted.
 
 ## 2. Classroom deployment prerequisites
 

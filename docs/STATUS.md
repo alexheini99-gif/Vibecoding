@@ -21,8 +21,8 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 | AP-09 – Provisional university hosting | Complete (documentation only) | Hosting assumptions and outstanding deployment checks recorded; hosting itself is not confirmed or verified. |
 | AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
 | AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
-| AP-11a – Next.js Security Update | Partially Verified | The seven Next.js advisories cleared. Native startup and health passed. Forwarded administrator sign-in and dashboard access remain unverified. |
-| AP-11b – Remaining dependency security remediation | Partially Verified | All five advisories cleared. Frozen installation, lint, typecheck and native health passed. Forwarded administrator dashboard access remains unverified. |
+| AP-11a – Next.js Security Update | Completed | The seven Next.js advisories cleared. Native startup and health passed. The AP-11b login follow-up verified forwarded administrator sign-in and dashboard access. |
+| AP-11b – Remaining dependency security remediation | Completed | All five advisories cleared. Frozen installation, lint, typecheck and native health passed. The login follow-up verified administrator dashboard access through the private forwarded address. |
 | AP-12 – Production build | Pending | Previous builds exited 143. |
 | AP-13 – Integration tests | Pending | Investigate baseline failures and add authentication regression coverage. |
 | AP-14 – Playwright tests | Pending | Repeat against production build; verify fresh onboarding and authentication flows. |
@@ -32,7 +32,7 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 
 ## Current handoff
 
-The AP-11b production audit found zero known vulnerabilities with audit exclusions removed. For the remaining forwarded check, open the private port 3000 URL with the path `/login` and verify administrator sign-in and dashboard access. The production build remains pending under AP-12. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
+The AP-11b production audit found zero known vulnerabilities with audit exclusions removed. Administrator sign-in and dashboard access passed at the private HTTPS Codespaces address. The production build remains pending under AP-12. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
 
 ## Commit reconciliation
 
@@ -558,3 +558,25 @@ Resume AP-11a in a connected Codespace. Repeat the frozen install there, restart
 | Full build and broader suites | Production build (AP-12), integration suites and the full Playwright suite were unexecuted. |
 
 No unresolved findings were reported by the production audit. The authorized forwarded browser must complete the direct sign-in and dashboard check. The production build remains pending under AP-12.
+
+## AP-11b-LOGIN – Password sign-in button follow-up
+
+13 December 2026 / Completed. Baseline `954e207`. The owner reached the forwarded login form and reported that its submit button did not react. The available server log showed login page requests without a matching email sign-in POST. The upstream button depended on React change events for both input values, which can leave the button disabled when the browser fills the fields.
+
+The password form in `harly/apps/web/src/app/(auth)/login/_components/login-form.tsx` now enables submission after hydration, uses native required-field checks, and reads the submitted fields from the form. The existing Better Auth request and downstream checks are unchanged. The change is also recorded in `harly/CHANGELOG.md`.
+
+Focused ESLint passed. In local Chromium inside the Codespace, typed inputs and simulated autofill without change events each produced the expected sign-in request. Both requests used fictional values and were intercepted before reaching authentication. The exact cause in the forwarded browser remains unconfirmed. Fresh administrator sign-in and dashboard access through the private port remain outstanding. Full typecheck, production build and broader suites were not rerun for this follow-up.
+
+The owner retried in a regular browser tab and confirmed that neither the sign-in button nor the password visibility control responded. The server log showed login page requests without a sign-in POST. A loopback replay using the known Codespaces forwarding headers returned HTTP 200 for all 20 login script URLs, with and without the rewritten Origin header. This replay did not use the authenticated gateway. The next check is the actual forwarded browser's script loading and JavaScript errors.
+
+The owner reported HTTP 304 for the forwarded scripts. This is a cache revalidation response. A fresh loopback request to each of the 20 script URLs returned HTTP 200 with a JavaScript content type. The forwarded browser still needs a cache-disabled reload and Console check if its controls remain unresponsive.
+
+The owner then reported HTTP 200 across the forwarded Network view. A Chromium replay used the private HTTPS origin and served the application responses from loopback. With the development WebSocket going to the unauthenticated gateway, all scripts returned HTTP 200, the WebSocket handshake returned HTTP 302, and the submit button remained disabled. Routing the WebSocket to the local native server made the button interactive. This establishes the failure mode in the replay. The WebSocket result in the owner's authenticated browser is still needed. A Webpack development retry encountered an upstream `node:fs/promises` compilation error, so the native startup script and Turbopack mode were restored.
+
+The owner subsequently reported Firefox's `NS_ERROR_WEBSOCKET_CONNECTION_REFUSED` for the forwarded WebSocket. The native server accepted direct upgrades with HTTP 101 under both the forwarded and the rewritten loopback Origin. The workaround in `harly/apps/web/next.config.ts` disables the experimental React debug channel in Codespaces development only. Next.js restarted in Turbopack mode. The forwarded-origin Chromium replay then returned HTTP 200 for the login page, enabled submit, and toggled password visibility while the development WebSocket was deliberately blocked. Focused ESLint passed for the config and form. The actual forwarded administrator sign-in and dashboard retry remain pending.
+
+The owner confirmed that the login controls became interactive, then reported a password rejection. Better Auth logs showed HTTP 403 before password validation. A synthetic replay using verified gateway metadata reached credential validation, but the live request had a numeric loopback Host and lacked the gateway Host, HTTPS and referrer matches. The owner confirmed the browser was using the local forwarding address. Temporary diagnostics and the candidate origin-helper change were removed. The native web process was restarted on loopback with `HARLY_URL=http://localhost:3000` and the existing development console reset fallback enabled for this run. The same database and account were retained. No password reset has yet been confirmed, and administrator sign-in is pending.
+
+The owner could not complete the reset through the local tunnel and requested restoration of the accepted address. Harly was restarted with the native startup script's default private HTTPS Codespaces origin and without the temporary loopback and reset fallback overrides. The database and administrator password were preserved. Administrator sign-in and dashboard access remain unverified.
+
+**Completion.** After the private HTTPS address was restored, the owner confirmed successful sign-in. Harly logged HTTP 200 for email sign-in, workspace activation and the dashboard GET. Focused ESLint and all six workspace typecheck tasks passed on the final changes. This closes the AP-11a runtime follow-up and AP-11b. The application used the existing database and administrator account, with no reset performed during this work. The production build and broader integration and browser suites remain unexecuted.

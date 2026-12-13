@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
           // Keep development predictable across machines. Turbopack's
           // persistent cache can otherwise grow to several GB under .next/dev.
           turbopackFileSystemCacheForDev: false,
+          // EDU-MOD [AP-11b-LOGIN]: Keep hydration working when private forwarding refuses the React debug WebSocket.
+          ...(process.env.CODESPACES === "true" && { reactDebugChannel: false }),
         },
   // Dev only: lets another device on the LAN load dev assets and HMR
   // (hosts from `HARLY_DEV_ORIGINS`, the same list the auth origin check uses).
