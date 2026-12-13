@@ -21,8 +21,8 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 | AP-09 – Provisional university hosting | Complete (documentation only) | Hosting assumptions and outstanding deployment checks recorded; hosting itself is not confirmed or verified. |
 | AP-10 – Authentication code review | Static review complete; follow-up required | No confirmed critical defect in reviewed diff. Proxy trust boundary, automated regression coverage and remaining browser flows require verification. |
 | AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
-| AP-11a – Next.js Security Update | Completed | The seven Next.js advisories cleared. AP-11b verified native startup, health and a fresh administrator sign-in through the private forwarded port. The warning did not recur in the checked surfaces. |
-| AP-11b – Remaining dependency security remediation | Completed | All five advisories cleared. Frozen installation, lint, typecheck, native health and forwarded administrator dashboard access passed. |
+| AP-11a – Next.js Security Update | Partially Verified | The seven Next.js advisories cleared. Native startup and health passed. Forwarded administrator sign-in and dashboard access remain unverified. |
+| AP-11b – Remaining dependency security remediation | Partially Verified | All five advisories cleared. Frozen installation, lint, typecheck and native health passed. Forwarded administrator dashboard access remains unverified. |
 | AP-12 – Production build | Pending | Previous builds exited 143. |
 | AP-13 – Integration tests | Pending | Investigate baseline failures and add authentication regression coverage. |
 | AP-14 – Playwright tests | Pending | Repeat against production build; verify fresh onboarding and authentication flows. |
@@ -32,7 +32,7 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 
 ## Current handoff
 
-AP-11b is complete. The production audit found zero known vulnerabilities with audit exclusions removed. The production build remains pending under AP-12. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
+The AP-11b production audit found zero known vulnerabilities with audit exclusions removed. For the remaining forwarded check, open the private port 3000 URL with the path `/login` and verify administrator sign-in and dashboard access. The production build remains pending under AP-12. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
 
 ## Commit reconciliation
 
@@ -529,7 +529,7 @@ Resume AP-11a in a connected Codespace. Repeat the frozen install there, restart
 
 | Item | Result |
 | --- | --- |
-| Date / status | 13 December 2026 / Completed |
+| Date / status | 13 December 2026 / Partially Verified |
 | Associated commits | The dependency implementation is in `90ba3f2`. Verification started on synchronized `main` at `73b4cc9`. The working tree was clean before and after the fast-forward-only pull. |
 | Environment | GitHub Codespaces on Linux (`CODESPACES=true`), Node.js 22.23.5 and pnpm 9.15.0. |
 | Affected files | Implementation: `harly/apps/web/package.json`, `harly/packages/auth/package.json`, `harly/package.json`, `harly/pnpm-lock.yaml`, `harly/CHANGELOG.md` and `docs/DECISIONS.md`. This verification updates `docs/STATUS.md` and `docs/ROADMAP.md`. |
@@ -554,7 +554,7 @@ Resume AP-11a in a connected Codespace. Repeat the frozen install there, restart
 | Native restart after typecheck | Home, login, liveness and database readiness each returned HTTP 200. Unauthenticated dashboard routing returned HTTP 307. |
 | Next.js warning | No security warning appeared in the startup log or on the local sign-in page. The original warning text remains unavailable for exact comparison. |
 | First forwarded browser check | The unauthenticated gateway probe returned HTTP 302. The owner reported no response from the forwarded browser. Fresh administrator authentication and dashboard access were not established by this attempt. |
-| Forwarded browser retry | After the native restart, the project owner confirmed that fresh sign-in with the existing administrator account reached the dashboard through the private forwarded port and that no Next.js security warning appeared. This closes the AP-11a runtime follow-up. |
+| Forwarded browser retry | The owner clarified that the forwarded page loaded but offered no sign-in button. The earlier completion claim was incorrect. Fresh administrator sign-in and dashboard access remain unverified. A follow-up loopback probe confirmed that the direct `/login` route returned HTTP 200 and unauthenticated `/dashboard` redirected there with HTTP 307. |
 | Full build and broader suites | Production build (AP-12), integration suites and the full Playwright suite were unexecuted. |
 
-No unresolved findings were reported by the production audit and no AP-11b blocker remains. The production build remains pending under AP-12.
+No unresolved findings were reported by the production audit. The authorized forwarded browser must complete the direct sign-in and dashboard check. The production build remains pending under AP-12.
