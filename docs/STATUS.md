@@ -2,7 +2,7 @@ aw# Project status
 
 ## Work package status
 
-Current handoff as of 13 December 2026, based on published main through `3f34eff` (7 December). Historical records below retain their original test outcomes; later evidence supersedes earlier pending items only where explicitly verified. AP-04 through AP-06 group the original baseline evidence by verification area.
+Current handoff as of 13 December 2026, based on published main through `47c299d` (13 December). Historical records below retain their original test outcomes; later evidence supersedes earlier pending items only where explicitly verified. AP-04 through AP-06 group the original baseline evidence by verification area.
 
 | Work package | Status | Evidence and remaining checks |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 | AP-11 – Next.js security review | Completed | Identified the November 2026 Next.js advisories and recommended a patch release. AP-11a records remediation and its verification limits. |
 | AP-11a – Next.js Security Update | Completed | The seven Next.js advisories cleared. Native startup and health passed. The AP-11b login follow-up verified forwarded administrator sign-in and dashboard access. |
 | AP-11b – Remaining dependency security remediation | Completed | All five advisories cleared. Frozen installation, lint, typecheck and native health passed. The login follow-up verified administrator dashboard access through the private forwarded address. |
-| AP-12 – Production build | Pending | Previous builds exited 143. |
+| AP-12 – Production build | Partially Verified | Turbopack standalone runs. Webpack failed and forwarded administrator sign-in returned 403. |
 | AP-13 – Integration tests | Pending | Investigate baseline failures and add authentication regression coverage. |
 | AP-14 – Playwright tests | Pending | Repeat against production build; verify fresh onboarding and authentication flows. |
 | AP-15 – Application workflow | Pending | Fictional application, attachment upload and dashboard confirmation. |
@@ -32,7 +32,7 @@ Current handoff as of 13 December 2026, based on published main through `3f34eff
 
 ## Current handoff
 
-The AP-11b production audit found zero known vulnerabilities with audit exclusions removed. Administrator sign-in and dashboard access passed at the private HTTPS Codespaces address. The production build remains pending under AP-12. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
+The AP-11b production audit found zero known vulnerabilities with audit exclusions removed. Administrator sign-in and dashboard access passed at the private HTTPS Codespaces address. The production standalone server passed local smoke checks. Fresh production sign-in is blocked at the private gateway. See the [roadmap](ROADMAP.md) for execution order. Keep the port private and use fictional data. Hosting, offline operation, service lifecycle, backups and data protection checks remain deployment follow-ups.
 
 ## Commit reconciliation
 
@@ -586,3 +586,62 @@ The owner could not complete the reset through the local tunnel and requested re
 13 December 2026 / Completed (investigation only). Reviewed revision `f5ac22c`. In the successful private HTTPS session, five password sign-in requests and their workspace list and activation calls returned HTTP 200 before the first logged dashboard response. The first sign-in took 7.4 seconds, including 6.5 seconds of Next.js work during initial compilation. The first dashboard GET took 11.3 seconds, including 8.8 seconds in application code. One workspace activation took 7.2 seconds. The logs do not establish why earlier dashboard navigations did not finish.
 
 In Codespaces Chromium, synthetic auth and workspace responses were intercepted and the dashboard response was held for three seconds. The sign-in button went from disabled to enabled before the dashboard response was released. The form clears its pending state immediately after initiating navigation, allowing another sign-in while the dashboard is loading. This is a plausible contributor to repeated submissions. No real credentials were used for the replay and no application code changed. Next step if remediation is requested: keep the successful submission pending through navigation and measure slow workspace activation and dashboard loading separately. Affected file: `docs/STATUS.md`.
+
+## AP-12 – Native production build verification
+
+13 December 2026 / Partially Verified. Verified main at `47c299d` after `git pull --ff-only origin main` (already current). Codespaces, Node 22.23.5, pnpm 9.15.0, Next.js 16.4.6. Two CPUs, 7.8 GiB RAM (3.9 GiB available with dev running), no swap, 22 GiB free on the workspace volume. No cgroup CPU or memory cap, 9,521 PID limit, 524,288 open files, 8 MiB stack, unlimited CPU time and virtual memory.
+
+Previous webpack and Turbopack compilation exits of 143 are consistent with SIGTERM (128 + 15). No retained signal source or historical memory trace establishes why. The Playwright 120 s server timeout follows the build in the e2e script. It does not time the preceding compilation. Stopped the identified Next dev parent with SIGTERM and preserved PostgreSQL on loopback port 55432. For the initial attempt, used one Turbo task at a time and a 4096 MiB V8 old-space limit per process following the successful typecheck configuration. Kept upstream webpack workers and checks enabled.
+
+Failed upstream attempt from the configured repository root with existing dependencies, native database and private port 3000, run in Bash with the development server stopped.
+
+```bash
+# EDU-MOD [AP-12]: Pass the private origin and heap setting through Turbo to the upstream build.
+cd harly
+export HARLY_URL="https://$CODESPACE_NAME-3000.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
+NODE_OPTIONS=--max-old-space-size=4096 pnpm build --force --concurrency=1 --env-mode=loose
+```
+
+| Attempt | Wall time and exit | Observations |
+| --- | --- | --- |
+| Root build above | 216.603 s, 1 | Four tasks passed. Next reported webpack worker SIGTERM. Turbo also warned that api, emails and storage produced no output files. Minimum available RAM 808 MiB. |
+| Web only, 3200 MiB heap, HARLY_DISABLE_WEBPACK_BUILD_WORKER=1 | 218.273 s, 137 | From harly/apps/web, `node --env-file=../../.env.local node_modules/next/dist/bin/next build --webpack` received SIGKILL. Trace showed concurrent JS minification. Minimum available 486 MiB. Earlier pnpm wrapper failed to resolve the env file (0.131 s, 1). |
+| Worker restored, 2700 MiB heap, UV_THREADPOOL_SIZE=1, RAYON_NUM_THREADS=1, MALLOC_ARENA_MAX=2 | 253.342 s, 1 | Same CLI with dotenv loaded via NODE_OPTIONS as below, using webpack. Worker SIGTERM, minimum available 873 MiB. Two preliminary invocations with direct Node flags --env-file and -r failed when passed to workers (3.123 s and 0.875 s, both 9). |
+| Native Turbopack command below | 423.308 s, 0 | 472.967 s user CPU, 18.372 s system. Compilation 2.5 min, TypeScript 4.1 min, 56/56 static pages. Minimum available 1099 MiB. Disk free after packaging 21 GiB. |
+
+Memory figures are system MemAvailable sampled every two seconds, not process peaks. Memory pressure correlates with the failures. Cgroup OOM and OOM-kill counters remained zero. The sender of SIGTERM remains unknown. The successful run used Next's bundled alternative compiler for the web app, leaving the default webpack script unchanged. Only one successful build was measured.
+
+### Reproduce the successful build and launch
+
+Start a fresh Bash shell at repository root with dependencies installed, existing .env.local, PostgreSQL running and port 3000 free. Keep Codespaces forwarding private. The subshell confines thread and heap settings to compilation.
+
+```bash
+# EDU-MOD [AP-12]: Build with bounded concurrency and existing local configuration.
+set -e
+export HARLY_URL="https://$CODESPACE_NAME-3000.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN" UPLOADS_DIR="$PWD/.harly-native/uploads"
+cd harly/apps/web
+(
+  export UV_THREADPOOL_SIZE=2 RAYON_NUM_THREADS=1 MALLOC_ARENA_MAX=2 HARLY_DISABLE_WEBPACK_BUILD_WORKER=0
+  export DOTENV_CONFIG_PATH=../../.env.local
+  export NODE_OPTIONS="--max-old-space-size=3100 --require=$PWD/../../node_modules/dotenv/config"
+  node node_modules/next/dist/bin/next build --turbopack
+)
+# EDU-MOD [AP-12]: Supply public assets as in upstream Playwright and verify the build ID.
+app=.next/standalone/apps/web
+mkdir -p "$app/.next/static" "$app/public"
+cp -R .next/static/. "$app/.next/static/"
+cp -R public/. "$app/public/"
+cmp .next/BUILD_ID "$app/.next/BUILD_ID"
+du -sh .next/standalone
+NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 node --env-file=../../.env.local "$app/server.js"
+```
+
+Standalone size 216 MiB including assets. Build IDs matched, no .env files found inside. The measured launch additionally preloaded a temporary Node diagnostics_channel listener for selected route timings without query strings, bodies or headers. The normal launch above omits instrumentation. Original PostgreSQL PID 4011 remained on 127.0.0.1:55432. No database reset, migration or credential changes.
+
+First loopback curl totals were 1.877 s for /, 93 ms for /login, 27 ms for /api/health/live and 61 ms for /api/health/ready (all 200, readiness ok). Anonymous /dashboard redirected (307, 5 ms). Chromium rendered an enabled password input with 23 static asset responses and no observed asset or page errors. Unauthenticated forwarded readiness returned 302 at the private gateway.
+
+The owner reported a sign-in error through the private HTTPS address. Both production email sign-in POSTs returned 403 (561 ms and 19 ms server time). Better Auth rejected the gateway-rewritten Origin `http://localhost:3000`. The AP-05c helper in `harly/apps/web/src/lib/codespaces-origin.ts` explicitly applies only in development. Preserved that boundary and Better Auth's origin and CSRF checks per AP-10. No credentials were requested or reset. Readiness checks PostgreSQL for the deployment bootstrap table.
+
+The first forwarded direct dashboard GET returned 200 in 1.854 s server time, consistent with an existing session. The subsequent dashboard Server Action returned 500 in 155 ms. Next rejected the mismatch between forwarded host and rewritten Origin. A successful GET alone does not establish a working administrator workflow.
+
+Changed files: docs/STATUS.md and docs/ROADMAP.md. Only ignored build outputs and temporary measurement files were needed for the run. No tracked application, dependency or configuration changes. Native production server left running on private port 3000. Next step within AP-12 is to verify with private HTTPS ingress that preserves the browser Origin, repeat fresh admin sign-in and dashboard interaction, and confirm the build from a clean cache. Default webpack remains unresolved. AP-13 and broader suites were not started.

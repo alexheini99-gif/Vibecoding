@@ -16,7 +16,7 @@ The current verification state and historical evidence are maintained in [STATUS
 | AP-16 | Fresh provisioning, creation log, Corepack and workspace inventory; assess reproducible VS Code extension configuration | GitHub and Codespaces |
 | AP-17 | Consolidate technical verification and outstanding risks; record baseline revision | GitHub |
 
-**Next pending work package:** AP-12. The production build remains unexecuted.
+**Next pending work package:** AP-12 remains partially verified. The Turbopack production build and local smoke checks passed. Private forwarded production sign-in remains blocked.
 
 ## 2. Classroom deployment prerequisites
 
